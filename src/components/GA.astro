@@ -1,5 +1,6 @@
 ---
-const gtmId = import.meta.env.PUBLIC_GTM_ID;
+// Skip in dev so local visits are not counted in GA.
+const gtmId = import.meta.env.PROD && import.meta.env.PUBLIC_GTM_ID;
 ---
 
 {gtmId && <script type="text/partytown" is:inline define:vars={{ gtmId }}>
