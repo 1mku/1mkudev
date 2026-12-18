@@ -11,7 +11,8 @@
         "format:check": "prettier --check . --plugin=prettier-plugin-astro",
         "format": "prettier --write . --plugin=prettier-plugin-astro",
         "lint": "eslint .",
-        "tsc": "tsc --noEmit"
+        "tsc": "tsc --noEmit",
+        "audit": "pnpm audit --prod"
     },
     "dependencies": {
         "@astrojs/check": "0.9.12",
