@@ -13,3 +13,5 @@ overrides:
   brace-expansion: '>=5.0.12'
   postcss-selector-parser: '>=7.1.6'
   fflate: '>=0.4.9'
+  # astro 7.5 peer range lets 2.0.0-beta runtime in, which breaks astro2tsx (core 1.x)
+  '@emnapi/runtime': '^1.11.3'
