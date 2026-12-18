@@ -37,7 +37,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 │   ├── components/                  # Astro UI components
 │   │   ├── Card.astro               # Reusable card wrapper with hover effect
 │   │   ├── CSP.astro                # Content Security Policy meta tag component
-│   │   ├── GA.astro                 # Google Analytics (GTM) inline script
+│   │   ├── GTM.astro                # Google Tag Manager inline script (production only)
 │   │   ├── Marquees.astro           # Infinite scrolling marquee animation
 │   │   ├── PostCard.astro           # Project listing card with link
 │   │   ├── Posthog.astro            # PostHog analytics client-side init
@@ -87,7 +87,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 - Dark theme (black background, white text) with CSS custom properties for the color palette (`--background`, `--accents-1` through `--accents-8`, `--text-primary`).
 
 ### Analytics (3 services)
-1. **Google Tag Manager** — `GA.astro` reads `PUBLIC_GTM_ID`. The snippet is omitted when it is empty.
+1. **Google Tag Manager** — `GTM.astro` reads `PUBLIC_GTM_ID`. The snippet is omitted in dev and when the ID is empty.
 2. **PostHog** — `Posthog.astro` (client-side init, runs only in production via `import.meta.env.PROD`).
 3. **Partytown** — Astro integration (`@astrojs/partytown`) for offloading GTM to a web worker.
 
@@ -142,7 +142,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 - **`Skills.astro`** — 12 tech skill icons as inline SVGs (TypeScript, JavaScript, Tailwind CSS, Figma, React, Next.js, Node.js, Astro, Vite, Kotlin, Laravel, Flutter).
 
 ### Analytics & Security Components
-- **`GA.astro`** — Google Tag Manager inline script.
+- **`GTM.astro`** — Google Tag Manager inline script (production only).
 - **`Posthog.astro`** — PostHog JS SDK init (production only).
 - **`CSP.astro`** — Generates Content-Security-Policy meta tag.
 
