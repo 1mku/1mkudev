@@ -15,7 +15,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 | Framework | [Astro](https://astro.build) | 7.0.7 |
 | CSS | Tailwind CSS | 4.3.2 |
 | Styling | Tailwind + vanilla CSS (reset, typography, layout) | — |
-| Icons | Font Awesome 6 (brands, solid via `/public/fa/`) | — |
+| Icons | Inline SVGs | — |
 | Fonts | Google Fonts — Silkscreen (headings), Roboto (body) | — |
 | Language | TypeScript (strict) | 6.0.3 |
 | Package Manager | pnpm | — |
@@ -30,9 +30,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 ```
 .
 ├── public/                          # Static assets served as-is
-│   ├── fa/                          # Font Awesome CSS (brands.min.css, solid.min.css, fontawesome.min.css)
-│   ├── favicon/                     # Favicon assets (png, ico, webmanifest)
-│   └── webfonts/                    # Font Awesome font files (ttf, woff2)
+│   └── favicon/                     # Favicon assets (png, ico, webmanifest)
 ├── src/
 │   ├── components/                  # Astro UI components
 │   │   ├── Card.astro               # Reusable card wrapper with hover effect
@@ -98,7 +96,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 ### Performance
 - Static site — zero server runtime.
 - Partytown offloads analytics scripts to web workers.
-- Font Awesome CSS hosted locally in `public/fa/` (no CDN dependency for icons).
+- Icons are inline SVGs (no icon font or CSS to load).
 - Fonts loaded from Google Fonts with `preconnect` hints.
 - Tailwind v4 tree-shakes unused CSS at build time.
 

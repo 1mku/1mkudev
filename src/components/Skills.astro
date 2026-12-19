@@ -194,7 +194,8 @@
 
     .label {
         margin-top: 0.5rem;
-        font-size: 0.75rem;
+        /* root is 12px on mobile; keep labels legible (Lighthouse needs >=12px) */
+        font-size: max(12px, 0.75rem);
         white-space: nowrap;
         color: var(--accents-6);
     }
