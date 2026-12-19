@@ -746,8 +746,8 @@ packages:
   '@prettier/parse-srcset@3.1.0':
     resolution: {integrity: sha512-FIRv2rZotO9NP/r66taYqD1zICpPiBbrECqjKV/xqNotqDxF7fLzzUeK+1RSRx9Tenk0DajR/GcRmTJ2qtHaKQ==}
 
-  '@qwik.dev/partytown@1.0.3':
-    resolution: {integrity: sha512-fJuU5lNA8Gr09q18f3y+chCp4etnStVI5ctv87rFnVJ/mDVdZKHeI+BBNmopa/WEXOKAzmvapwIYlwy0nBXM/w==}
+  '@qwik.dev/partytown@1.0.6':
+    resolution: {integrity: sha512-+1vVN1nW9Chni9lZ/lz+9NOxROCf6vkAz32QvTE1gC//WNscpSl1kG177lJBvePNIgKuDAXQux0c95F3K8YXJg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -2839,7 +2839,7 @@ snapshots:
 
   '@astrojs/partytown@2.1.9':
     dependencies:
-      '@qwik.dev/partytown': 1.0.3
+      '@qwik.dev/partytown': 1.0.6
       mrmime: 2.0.1
 
   '@astrojs/prism@4.1.2':
@@ -3275,7 +3275,7 @@ snapshots:
 
   '@prettier/parse-srcset@3.1.0': {}
 
-  '@qwik.dev/partytown@1.0.3': {}
+  '@qwik.dev/partytown@1.0.6': {}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true
