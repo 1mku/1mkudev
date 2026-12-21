@@ -1,0 +1,579 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+    title="Horizon"
+    description="An atmospheric horizon of fog, cloud and silver light, drawn with native WebGL2."
+>
+    <div class="bg" aria-hidden="true">
+        <canvas id="horizon"></canvas>
+    </div>
+
+    <header class="bar top">
+        <a class="logo" href="#top">
+            Horizon
+        </a>
+        <nav aria-label="Primary">
+            <a href="#explore">Explore</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <section id="top" class="hero">
+        <h1>Find your horizon.</h1>
+        <p class="lede">A different perspective begins here.</p>
+        <a class="cta" href="#explore">
+            Explore the experience
+        </a>
+    </section>
+
+    <footer class="bar bottom">
+        <span>An immersive digital experience</span>
+        <a href="#explore">
+            Scroll to discover <span aria-hidden="true">↓</span>
+        </a>
+    </footer>
+
+    <section id="explore" class="panel">
+        <p class="eyebrow">01 — Explore</p>
+        <h2>Distance is a quality of attention.</h2>
+        <p>
+            Move slowly. The light follows you, the fog gives way, and the
+            horizon keeps its distance — always there, never reached.
+        </p>
+    </section>
+
+    <section id="about" class="panel">
+        <p class="eyebrow">02 — About</p>
+        <h2>Nothing here is a photograph.</h2>
+        <p>
+            Every cloud, every layer of mist and every reflection is computed in
+            real time on your graphics card, from noise and a handful of
+            colours.
+        </p>
+    </section>
+
+    <section id="contact" class="panel">
+        <p class="eyebrow">03 — Contact</p>
+        <h2>Start a conversation.</h2>
+        <p class="links">
+            <a href="https://www.linkedin.com/in/mykhailo-kushchov/">
+                LinkedIn
+            </a>
+            <a href="https://github.com/1mku">GitHub</a>
+        </p>
+    </section>
+</BaseLayout>
+
+<style>
+    :global(html) {
+        scroll-behavior: smooth;
+        overflow-x: clip;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :global(html) {
+            scroll-behavior: auto;
+        }
+    }
+
+    :global(body) {
+        background: #080a0e;
+        color: #e6ebf0;
+        font-family:
+            'Inter',
+            'Helvetica Neue',
+            -apple-system,
+            BlinkMacSystemFont,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* gradient doubles as the no-WebGL2 fallback */
+    .bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+            radial-gradient(
+                ellipse 60% 14% at 50% 62%,
+                rgb(230 235 240 / 0.35),
+                transparent 70%
+            ),
+            linear-gradient(
+                #080a0e 0%,
+                #10141b 40%,
+                #252b33 61%,
+                #10141b 64%,
+                #080a0e 100%
+            );
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 2.4s ease;
+    }
+
+    canvas.ready {
+        opacity: 1;
+    }
+
+    .bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+        padding: clamp(1.1rem, 3vw, 2.2rem) clamp(1.25rem, 4vw, 3rem);
+        font-size: 0.62rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+    }
+
+    .top {
+        top: 0;
+    }
+
+    .bottom {
+        bottom: 0;
+        color: #7f8995;
+        transition: opacity 0.4s ease;
+    }
+
+    .bar a {
+        color: inherit;
+        text-decoration: none;
+        transition:
+            opacity 0.4s ease,
+            color 0.4s ease;
+    }
+
+    .logo {
+        opacity: 0.9;
+        letter-spacing: 0.5em;
+    }
+
+    nav {
+        display: flex;
+        gap: clamp(1rem, 3vw, 2.6rem);
+    }
+
+    nav a,
+    .bottom a {
+        opacity: 0.6;
+    }
+
+    .bar a:hover,
+    .bar a:focus-visible {
+        opacity: 1;
+        color: #e6ebf0;
+    }
+
+    .hero {
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        /* sit slightly above the shader's horizon line */
+        padding-bottom: 14svh;
+    }
+
+    h1 {
+        font-size: clamp(2.4rem, 7vw, 5.6rem);
+        font-weight: 200;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        text-shadow: 0 0 40px rgb(8 10 14 / 0.6);
+    }
+
+    .lede {
+        margin-top: 1.4rem;
+        color: #c5ccd4;
+        opacity: 0.7;
+        font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+        font-weight: 300;
+        letter-spacing: 0.04em;
+    }
+
+    .cta {
+        margin-top: 2.8rem;
+        padding: 1.05em 2.4em;
+        border: 1px solid rgb(197 204 212 / 0.35);
+        color: #e6ebf0;
+        font-size: 0.62rem;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition:
+            border-color 0.6s ease,
+            background-color 0.6s ease,
+            letter-spacing 0.6s ease;
+    }
+
+    .cta:hover,
+    .cta:focus-visible {
+        border-color: rgb(230 235 240 / 0.85);
+        background-color: rgb(230 235 240 / 0.06);
+        letter-spacing: 0.4em;
+    }
+
+    .hero > * {
+        animation: rise 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .hero > :nth-child(2) {
+        animation-delay: 0.25s;
+    }
+
+    .hero > :nth-child(3) {
+        animation-delay: 0.5s;
+    }
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero > * {
+            animation: none;
+        }
+        canvas,
+        .cta {
+            transition: none;
+        }
+    }
+
+    .panel {
+        min-height: 80svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 1.4rem;
+        scroll-margin-top: 4rem;
+        text-shadow: 0 0 30px rgb(8 10 14 / 0.8);
+    }
+
+    .eyebrow {
+        color: #7f8995;
+        font-size: 0.62rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+    }
+
+    h2 {
+        font-size: clamp(1.6rem, 4vw, 2.8rem);
+        font-weight: 200;
+        letter-spacing: -0.01em;
+    }
+
+    .panel p:not(.eyebrow) {
+        max-width: 32rem;
+        color: #c5ccd4;
+        opacity: 0.75;
+        font-weight: 300;
+        line-height: 1.7;
+    }
+
+    .links {
+        display: flex;
+        gap: 2.5rem;
+    }
+
+    .links a {
+        color: #e6ebf0;
+        font-size: 0.7rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-bottom: 1px solid rgb(197 204 212 / 0.3);
+        padding-bottom: 0.4em;
+        transition: border-color 0.4s ease;
+    }
+
+    .links a:hover,
+    .links a:focus-visible {
+        border-color: #e6ebf0;
+    }
+
+    @media (max-width: 520px) {
+        .bar {
+            letter-spacing: 0.22em;
+        }
+        .bottom span:first-child {
+            display: none;
+        }
+        .bottom {
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+    import { FULLSCREEN_VS, compile } from '@/scripts/skyline';
+
+    // Atmosphere: sky → light scattering → two parallax cloud decks → horizon glow
+    // → wet-ground reflection → two fog banks displaced by the pointer.
+    const HORIZON_FS = `#version 300 es
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec2 uMouse;   // damped, -1..1
+uniform vec2 uPointer; // damped, same space as uv below
+uniform float uScroll; // 0..1
+out vec4 o;
+
+const vec3 BG = vec3(0.031, 0.039, 0.055);       // #080A0E
+const vec3 DEEP = vec3(0.063, 0.078, 0.106);     // #10141B
+const vec3 GRAPHITE = vec3(0.145, 0.169, 0.200); // #252B33
+const vec3 MIST = vec3(0.498, 0.537, 0.584);     // #7F8995
+const vec3 SILVER = vec3(0.773, 0.800, 0.831);   // #C5CCD4
+const vec3 GLOW = vec3(0.902, 0.922, 0.941);     // #E6EBF0
+
+float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x),
+               mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+const mat2 ROT = mat2(0.8, -0.6, 0.6, 0.8);
+float fbm(vec2 p) {
+    float a = 0.5, s = 0.0;
+    for (int i = 0; i < 5; i++) {
+        s += a * noise(p);
+        p = ROT * p * 2.03 + 17.1;
+        a *= 0.5;
+    }
+    return s;
+}
+
+// A cloud deck at 'height' seen in perspective; returns (density, lit edge).
+vec2 cloudDeck(float x, float y, float height, float speed, float scale, float seed, float t) {
+    float depth = min(height / max(y, 1e-3), 40.0);
+    vec2 p = vec2(x * depth, depth) * scale + vec2(t * speed + seed, seed);
+    vec2 q = vec2(fbm(p + vec2(0.0, t * 0.015)), fbm(p + vec2(5.2, 1.3) - t * 0.01));
+    float d = fbm(p + 1.6 * q);
+    float c = smoothstep(0.48, 0.82, d);
+    // dissolve into haze with distance; thin out overhead
+    c *= exp(-depth * 0.05) * smoothstep(0.0, 0.06, y) * (1.0 - smoothstep(0.35, 0.6, y));
+    return vec2(c, 1.0 - smoothstep(0.5, 0.9, d));
+}
+
+void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+    float t = uTime;
+
+    // camera: pointer y tilts the view, scroll lifts it
+    float horizon = -0.14 - uMouse.y * 0.04 + uScroll * 0.1;
+    float y = uv.y - horizon, ay = abs(y);
+    float breathe = 0.93 + 0.07 * sin(t * 0.21) * sin(t * 0.13 + 1.3);
+    float flicker = 0.9 + 0.1 * noise(vec2(t * 0.08, 3.7));
+    float light = breathe * flicker;
+
+    float dx = uv.x - uMouse.x * 0.1; // light source drifts with the pointer
+    float core = exp(-ay * 26.0) * exp(-dx * dx * 2.4);
+    float wide = exp(-ay * 5.0) * exp(-dx * dx * 0.5);
+    float line = exp(-ay * 220.0) * exp(-dx * dx * 1.1);
+
+    vec3 col;
+    if (y >= 0.0) {
+        col = mix(GRAPHITE, DEEP, smoothstep(0.0, 0.22, y));
+        col = mix(col, BG, smoothstep(0.18, 0.7, y));
+        col += SILVER * wide * 0.22 * light;
+
+        // two decks at different heights/speeds = parallax
+        vec2 far = cloudDeck(uv.x + uMouse.x * 0.03, y, 0.08, 0.035, 0.55, 3.0, t);
+        vec2 near = cloudDeck(uv.x + uMouse.x * 0.09, y, 0.2, 0.09, 0.35, 11.0, t);
+        float lit = wide * light;
+        vec3 farCol = mix(GRAPHITE, SILVER, clamp(lit * 1.3 + far.y * 0.25, 0.0, 1.0));
+        vec3 nearCol = mix(DEEP, MIST, clamp(lit * 1.6 + near.y * 0.35, 0.0, 1.0));
+        col = mix(col, farCol, far.x * 0.55);
+        col = mix(col, nearCol, near.x * 0.7);
+
+        // soft crepuscular scattering, occluded by the near deck
+        float ang = atan(dx, y + 0.02);
+        float rays = noise(vec2(ang * 9.0, t * 0.04)) * noise(vec2(ang * 23.0, t * 0.03 + 4.0));
+        col += GLOW * rays * wide * (1.0 - near.x) * smoothstep(0.0, 0.05, y) * 0.18 * light;
+    } else {
+        // barely visible wet ground: horizon light stretched downward, rippled
+        float depth = min(0.12 / ay, 60.0);
+        vec2 gp = vec2((uv.x + uMouse.x * 0.05) * depth, depth);
+        float ripple = (noise(gp * vec2(2.0, 6.0) + vec2(0.0, -t * 0.25)) - 0.5) * 0.06;
+        float rdx = dx + ripple;
+        float rcore = exp(-ay * 9.0) * exp(-rdx * rdx * 5.0);
+        float rwide = exp(-ay * 4.0) * exp(-rdx * rdx * 0.8);
+        col = mix(GRAPHITE * 0.55, BG, smoothstep(0.0, 0.25, ay));
+        col += SILVER * (rcore * 0.22 + rwide * 0.06) * light;
+    }
+
+    col += GLOW * (core * 0.75 + line * 0.9) * light;
+
+    // fog banks hugging the horizon, pushed aside near the pointer
+    vec2 push = uv - uPointer;
+    push *= exp(-dot(push, push) * 12.0) * 0.35;
+    for (int i = 0; i < 2; i++) {
+        float fi = float(i);
+        float band = 0.035 + fi * 0.05;
+        float fd = 1.0 / (ay + band);
+        vec2 p = vec2((uv.x + uMouse.x * (0.04 + fi * 0.06) - push.x) * fd * (0.5 + fi * 0.2),
+                      fd * 0.6 - push.y * 4.0);
+        p.x += t * (0.05 + fi * 0.04) * (fi > 0.5 ? -1.0 : 1.0);
+        p += noise(p * 0.5 + t * 0.03) * 0.8;
+        float f = smoothstep(0.35, 0.85, fbm(p + fi * 7.0)) * exp(-ay * (9.0 - fi * 4.0));
+        vec3 fogCol = mix(MIST * 0.35, SILVER, clamp(wide * light * 1.2, 0.0, 1.0));
+        col = mix(col, fogCol, f * (0.45 - fi * 0.12));
+    }
+
+    // dim as the visitor scrolls into content, gentle vignette
+    col *= 1.0 - uScroll * 0.35;
+    vec2 q = gl_FragCoord.xy / uRes - 0.5;
+    col *= 1.0 - dot(q, q) * 0.8;
+    o = vec4(col + (hash(gl_FragCoord.xy + t) - 0.5) / 255.0, 1.0); // dither against banding
+}`;
+
+    function init() {
+        const canvas = document.querySelector<HTMLCanvasElement>('#horizon');
+        const footer = document.querySelector<HTMLElement>('.bar.bottom');
+        const gl = canvas?.getContext('webgl2', {
+            antialias: false,
+            alpha: false,
+            powerPreference: 'high-performance',
+        });
+        if (!canvas || !gl) return; // CSS gradient on .bg stays visible
+
+        let prog: ReturnType<typeof compile>;
+        try {
+            prog = compile(gl, FULLSCREEN_VS, HORIZON_FS);
+        } catch (err) {
+            console.error(err);
+            return;
+        }
+        const uRes = prog.u('uRes'),
+            uTime = prog.u('uTime'),
+            uMouse = prog.u('uMouse'),
+            uPointer = prog.u('uPointer'),
+            uScroll = prog.u('uScroll');
+        gl.useProgram(prog.p);
+        gl.bindVertexArray(gl.createVertexArray());
+
+        const still =
+            new URLSearchParams(location.search).has('static') ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const coarse = matchMedia('(pointer: coarse)').matches;
+        // soft content needs no retina pixels; this is most of the perf budget
+        const scale = coarse ? 0.7 : Math.min(devicePixelRatio, 1.25);
+        const STILL_TIME = 37.0;
+
+        // targets set by input, current values eased toward them every frame
+        let tx = 0,
+            ty = 0,
+            mx = 0,
+            my = 0,
+            tpx = 0,
+            tpy = -0.5,
+            px = 0,
+            py = -0.5,
+            scroll = 0,
+            lastInput = -Infinity;
+        function onPointer(e: PointerEvent) {
+            const gain = e.pointerType === 'mouse' ? 1 : 0.5; // gentler on touch
+            tx = (e.clientX / innerWidth) * 2 - 1;
+            ty = -((e.clientY / innerHeight) * 2 - 1);
+            tx *= gain;
+            ty *= gain;
+            tpx = (e.clientX - innerWidth / 2) / innerHeight;
+            tpy = 0.5 - e.clientY / innerHeight;
+            lastInput = performance.now();
+        }
+        if (!still) {
+            addEventListener('pointermove', onPointer, { passive: true });
+            addEventListener('pointerdown', onPointer, { passive: true });
+            document.addEventListener('pointerleave', () => {
+                lastInput = -Infinity;
+            });
+        }
+
+        let raf = 0,
+            prev = 0,
+            bw = 0,
+            bh = 0,
+            alive = true;
+        function frame(now: number) {
+            raf = requestAnimationFrame(frame);
+            const dt = Math.min((now - prev) / 1000, 0.1);
+            prev = now;
+            const w = Math.round(canvas!.clientWidth * scale);
+            const h = Math.round(canvas!.clientHeight * scale);
+            const resized = w && h && (w !== bw || h !== bh);
+            if (resized) {
+                bw = canvas!.width = w;
+                bh = canvas!.height = h;
+                gl!.viewport(0, 0, w, h);
+            }
+            const ts = Math.min(scrollY / innerHeight, 1);
+            if (footer) {
+                footer.style.opacity = String(1 - Math.min(ts * 4, 1));
+                footer.style.visibility = ts >= 0.25 ? 'hidden' : ''; // not clickable once faded
+            }
+            if (!bw || (!resized && still)) return;
+
+            const t = still ? STILL_TIME : now / 1000;
+            // idle (or touch released): drift on its own
+            if (now - lastInput > 4000) {
+                tx = 0.25 * Math.sin(t * 0.07);
+                ty = 0.15 * Math.sin(t * 0.05 + 1.0);
+                tpx = tx * 0.4;
+                tpy = -0.5;
+            }
+            const k = 1 - Math.exp(-dt * 1.6);
+            mx += (tx - mx) * k;
+            my += (ty - my) * k;
+            px += (tpx - px) * k * 2;
+            py += (tpy - py) * k * 2;
+            scroll += (ts - scroll) * k * 3;
+
+            gl!.uniform2f(uRes, bw, bh);
+            gl!.uniform1f(uTime, t);
+            gl!.uniform2f(uMouse, mx, my);
+            gl!.uniform2f(uPointer, px, py);
+            gl!.uniform1f(uScroll, still ? 0 : scroll);
+            gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+            if (alive) canvas!.classList.add('ready');
+        }
+        raf = requestAnimationFrame(frame);
+
+        canvas.addEventListener('webglcontextlost', () => {
+            alive = false;
+            cancelAnimationFrame(raf);
+            canvas.classList.remove('ready'); // fall back to the CSS gradient
+        });
+        addEventListener('pagehide', (e) => {
+            if (e.persisted) return; // keep it for back/forward cache
+            cancelAnimationFrame(raf);
+            gl.deleteProgram(prog.p);
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+        });
+    }
+
+    init();
+</script>

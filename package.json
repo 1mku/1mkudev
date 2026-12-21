@@ -23,12 +23,14 @@
         "astro": "7.5.2",
         "astro-portabletext": "1.0.1",
         "posthog-js": "1.466.2",
-        "tailwindcss": "4.3.3"
+        "tailwindcss": "4.3.3",
+        "three": "^0.187.0"
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",
         "@tailwindcss/postcss": "4.3.3",
         "@types/node": "26.6.6",
+        "@types/three": "^0.187.0",
         "@typescript-eslint/eslint-plugin": "8.72.1",
         "@typescript-eslint/parser": "8.72.1",
         "astro-eslint-parser": "3.2.0",

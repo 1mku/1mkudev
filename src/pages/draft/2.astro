@@ -1,0 +1,333 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+    title="Cyberpunk Toronto"
+    description="A neon-soaked cyberpunk Toronto skyline at night, drawn with native WebGL2."
+>
+    <h1 class="sr-only">Cyberpunk Toronto</h1>
+    <div class="bg" aria-hidden="true">
+        <canvas id="cyber"></canvas>
+    </div>
+</BaseLayout>
+
+<style>
+    /* gradient doubles as the no-WebGL2 fallback */
+    .bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(
+            #05030d 0%,
+            #2a0b45 55%,
+            #b0177f 70%,
+            #050a14 70%
+        );
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+</style>
+
+<script>
+    import {
+        BLD_VS,
+        FULLSCREEN_VS,
+        NEON_RED,
+        buildGeometry,
+        compile,
+    } from '@/scripts/skyline';
+
+    // Night sky: magenta smog at the horizon, stars, sweeping searchlights.
+    const SKY_FS = `#version 300 es
+precision highp float;
+uniform vec4 uView;
+uniform vec2 uRes;
+uniform float uTime;
+out vec4 o;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+    vec2 w = uView.xy + gl_FragCoord.xy / uRes * uView.zw;
+    float y = w.y;
+    vec3 c = vec3(0.78, 0.12, 0.55);
+    c = mix(c, vec3(0.36, 0.06, 0.42), smoothstep(0.0, 120.0, y));
+    c = mix(c, vec3(0.11, 0.04, 0.24), smoothstep(120.0, 380.0, y));
+    c = mix(c, vec3(0.02, 0.02, 0.07), smoothstep(380.0, 800.0, y));
+    // drifting smog bands
+    c += vec3(0.3, 0.05, 0.25) * 0.3 * (sin(w.x * 0.004 + y * 0.03 + uTime * 0.07) * 0.5 + 0.5) * exp(-y / 220.0);
+    // stars in screen space so they stay crisp
+    float s = hash(floor(gl_FragCoord.xy / 2.0));
+    c += step(0.998, s) * smoothstep(280.0, 600.0, y) * (0.5 + 0.3 * sin(uTime * 3.0 + s * 90.0));
+    // searchlights
+    for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float ang = (fi - 1.0) * 0.3 + 0.35 * sin(uTime * 0.22 + fi * 2.1);
+        vec2 dir = vec2(sin(ang), cos(ang));
+        vec2 v = w - vec2(520.0 + fi * 380.0, 150.0);
+        float along = dot(v, dir);
+        float perp = abs(v.x * dir.y - v.y * dir.x);
+        float beam = exp(-pow(perp / (3.0 + along * 0.035), 2.0)) * smoothstep(0.0, 40.0, along) * exp(-along / 650.0);
+        c += mix(vec3(0.3, 0.85, 1.0), vec3(1.0, 0.3, 0.8), fi * 0.5) * beam * 0.22;
+    }
+    o = vec4(c, 1.0);
+}`;
+
+    // Near-black towers in smog, multicoloured flickering windows, neon strips (seed <= -2).
+    const BLD_FS = `#version 300 es
+precision highp float;
+in vec2 vPos;
+flat in int vLayer;
+flat in float vSeed;
+uniform vec3 uCol[4];
+uniform float uHaze[4];
+uniform float uWin[4];
+uniform float uTime;
+out vec4 o;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+const vec3 NEON[4] = vec3[4](vec3(0.15, 0.95, 1.0), vec3(1.0, 0.2, 0.8), vec3(1.0, 0.72, 0.2), vec3(1.0, 0.1, 0.1));
+void main() {
+    if (vSeed < -1.5) {
+        int k = int(-vSeed + 0.5) - 2;
+        float pulse = k == 3
+            ? step(0.6, fract(uTime * 0.8 + vPos.x * 0.013))
+            : 0.85 + 0.15 * sin(uTime * 2.0 + vPos.x * 0.05);
+        o = vec4(NEON[k] * pulse, 1.0);
+        return;
+    }
+    vec3 c = mix(uCol[vLayer], vec3(0.45, 0.08, 0.4), uHaze[vLayer] * (1.0 - smoothstep(0.0, 160.0, vPos.y)));
+    if (vSeed >= 0.0 && vPos.y > 12.0) {
+        vec2 g = vPos / vec2(5.0, 7.0);
+        vec2 f = fract(g), fw = fwidth(g);
+        vec2 lo = smoothstep(vec2(0.25, 0.30) - fw, vec2(0.25, 0.30) + fw, f);
+        vec2 hi = 1.0 - smoothstep(vec2(0.75) - fw, vec2(0.75) + fw, f);
+        float m = lo.x * hi.x * lo.y * hi.y;
+        m = mix(m, 0.225, smoothstep(0.15, 0.4, max(fw.x, fw.y))); // avoid moire on tiny windows
+        vec2 cell = floor(g) + vSeed * 17.0;
+        float lit = step(0.68, hash(cell));
+        float fl = hash(cell + 3.1);
+        if (fl > 0.94) lit *= step(0.35, hash(vec2(floor(uTime * 8.0), fl)));
+        float hue = hash(cell + 7.7);
+        vec3 wc = hue < 0.45 ? vec3(0.4, 0.9, 1.0) : hue < 0.8 ? vec3(1.0, 0.35, 0.8) : vec3(1.0, 0.75, 0.4);
+        c = mix(c, wc, m * lit * uWin[vLayer]);
+    }
+    o = vec4(c, 1.0);
+}`;
+
+    // Composite: scene + cheap bloom above the waterline, rippled neon reflection below, rain on top.
+    const COMP_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uScene;
+uniform vec4 uView;
+uniform vec2 uRes;
+uniform float uTime;
+out vec4 o;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 scene(vec2 uv) {
+    vec3 c = texture(uScene, uv).rgb, g = vec3(0.0);
+    float px = uRes.y / 1080.0;
+    for (int i = 0; i < 12; i++) {
+        float a = float(i) * 0.5236;
+        float r = (i % 2 == 0 ? 4.0 : 11.0) * px;
+        vec3 t = texture(uScene, uv + vec2(cos(a), sin(a)) * r / uRes).rgb;
+        g += max(t - 0.55, 0.0);
+    }
+    return c + g * 0.35;
+}
+void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 w = uView.xy + uv * uView.zw;
+    float t = uTime;
+    vec3 col;
+    if (w.y >= 0.0) {
+        col = scene(uv);
+    } else {
+        float d = -w.y;
+        float amp = 0.5 + d * 0.04;
+        float rip = sin(w.x * 0.045 + d * 0.9 - t * 1.3) * 0.6 + sin(w.x * 0.11 - d * 1.7 + t * 0.9) * 0.4;
+        float band = sin(d * 1.6 - t * 0.8 + sin(w.x * 0.02) * 2.0);
+        vec2 r = vec2(w.x + rip * amp, d + band * amp * 0.35);
+        vec3 refl = scene((r - uView.xy) / uView.zw);
+        float k = smoothstep(0.0, 200.0, d);
+        vec3 base = mix(vec3(0.12, 0.03, 0.16), vec3(0.01, 0.03, 0.06), k);
+        col = mix(refl * vec3(0.9, 0.95, 1.1), base, 0.3 + 0.45 * k);
+        col += vec3(1.0, 0.25, 0.75) * 0.12 * exp(-d * 0.5);
+    }
+    // rain: thin slanted streaks, resolution-independent
+    vec2 p = gl_FragCoord.xy * (1080.0 / uRes.y);
+    p.x += p.y * 0.18;
+    float colId = floor(p.x / 5.0), h = hash(vec2(colId, 1.0));
+    float fy = fract((p.y + t * (700.0 + h * 500.0)) / (260.0 + h * 240.0) + h * 7.0);
+    float streak = smoothstep(0.0, 0.01, fy) * (1.0 - smoothstep(0.01, 0.09, fy));
+    float line = 1.0 - smoothstep(0.0, 0.3, abs(fract(p.x / 5.0) - 0.5));
+    col += vec3(0.6, 0.75, 1.0) * line * streak * step(0.55, h) * 0.13;
+    // vignette
+    vec2 q = uv - 0.5;
+    col *= 1.0 - dot(q, q) * 0.9;
+    o = vec4(col + (hash(gl_FragCoord.xy + t) - 0.5) / 255.0, 1.0); // dither against banding
+}`;
+
+    function init() {
+        const canvas = document.querySelector<HTMLCanvasElement>('#cyber');
+        const gl = canvas?.getContext('webgl2', {
+            antialias: false, // MSAA happens in the offscreen pass
+            alpha: false,
+        });
+        if (!canvas || !gl) return; // CSS gradient on .bg stays visible
+
+        const sky = compile(gl, FULLSCREEN_VS, SKY_FS);
+        const bld = compile(gl, BLD_VS, BLD_FS);
+        const comp = compile(gl, FULLSCREEN_VS, COMP_FS);
+
+        const verts = buildGeometry(true);
+        const count = verts.length / 4;
+        console.assert(count % 3 === 0, 'skyline must be whole triangles');
+        console.assert(
+            Math.max(...verts.filter((_, i) => i % 4 === 1)) === 592,
+            'CN Tower must be the tallest point',
+        );
+        console.assert(
+            Math.min(...verts.filter((_, i) => i % 4 === 3)) === NEON_RED,
+            'neon seeds must stay within the NEON palette',
+        );
+
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
+        const emptyVao = gl.createVertexArray();
+
+        gl.useProgram(bld.p);
+        gl.uniform3fv(
+            bld.u('uCol'),
+            [
+                0.16, 0.06, 0.22, 0.09, 0.04, 0.15, 0.05, 0.03, 0.1, 0.02,
+                0.015, 0.05,
+            ],
+        );
+        gl.uniform1fv(bld.u('uHaze'), [0.6, 0.4, 0.25, 0.12]);
+        gl.uniform1fv(bld.u('uWin'), [0, 0.5, 0.75, 0.9]);
+
+        const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
+        const msFbo = gl.createFramebuffer();
+        const resFbo = gl.createFramebuffer();
+        let rb: WebGLRenderbuffer | null = null;
+        let tex: WebGLTexture | null = null;
+        function allocTargets(g: WebGL2RenderingContext, w: number, h: number) {
+            g.deleteRenderbuffer(rb);
+            g.deleteTexture(tex);
+            rb = g.createRenderbuffer();
+            g.bindRenderbuffer(g.RENDERBUFFER, rb);
+            g.renderbufferStorageMultisample(
+                g.RENDERBUFFER,
+                samples,
+                g.RGBA8,
+                w,
+                h,
+            );
+            g.bindFramebuffer(g.FRAMEBUFFER, msFbo);
+            g.framebufferRenderbuffer(
+                g.FRAMEBUFFER,
+                g.COLOR_ATTACHMENT0,
+                g.RENDERBUFFER,
+                rb,
+            );
+            tex = g.createTexture();
+            g.bindTexture(g.TEXTURE_2D, tex);
+            g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, w, h);
+            g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+            g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+            g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+            g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+            g.bindFramebuffer(g.FRAMEBUFFER, resFbo);
+            g.framebufferTexture2D(
+                g.FRAMEBUFFER,
+                g.COLOR_ATTACHMENT0,
+                g.TEXTURE_2D,
+                tex,
+                0,
+            );
+        }
+
+        // Fixed camera: skyline core centred, waterline 30% from the bottom.
+        // Width stays inside the modelled panorama (-500…1700) on very wide screens.
+        function view(w: number, h: number) {
+            const aspect = w / h;
+            const vw = Math.min(2100, Math.max(1250, 820 * aspect));
+            const vh = vw / aspect;
+            return [760 - vw / 2, -0.3 * vh, vw, vh];
+        }
+
+        const animated =
+            !new URLSearchParams(location.search).has('static') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const STILL_TIME = 23.0; // a frame with searchlights spread out
+
+        let bw = 0,
+            bh = 0;
+        function frame(now: number) {
+            const g = gl!;
+            const dpr = Math.min(devicePixelRatio, 2);
+            const w = Math.round(canvas!.clientWidth * dpr);
+            const h = Math.round(canvas!.clientHeight * dpr);
+            const resized = w && h && (w !== bw || h !== bh);
+            if (resized) {
+                bw = canvas!.width = w;
+                bh = canvas!.height = h;
+                allocTargets(g, w, h);
+            }
+            if (bw && (resized || animated)) {
+                const t = animated ? now / 1000 : STILL_TIME;
+                const v = view(bw, bh);
+                g.viewport(0, 0, bw, bh);
+                g.bindFramebuffer(g.FRAMEBUFFER, msFbo);
+                g.useProgram(sky.p);
+                g.uniform4fv(sky.u('uView'), v);
+                g.uniform2f(sky.u('uRes'), bw, bh);
+                g.uniform1f(sky.u('uTime'), t);
+                g.bindVertexArray(emptyVao);
+                g.drawArrays(g.TRIANGLES, 0, 3);
+                g.useProgram(bld.p);
+                g.uniform4fv(bld.u('uView'), v);
+                g.uniform1f(bld.u('uTime'), t);
+                g.bindVertexArray(vao);
+                g.drawArrays(g.TRIANGLES, 0, count);
+                g.bindFramebuffer(g.READ_FRAMEBUFFER, msFbo);
+                g.bindFramebuffer(g.DRAW_FRAMEBUFFER, resFbo);
+                g.blitFramebuffer(
+                    0,
+                    0,
+                    bw,
+                    bh,
+                    0,
+                    0,
+                    bw,
+                    bh,
+                    g.COLOR_BUFFER_BIT,
+                    g.NEAREST,
+                );
+                g.bindFramebuffer(g.FRAMEBUFFER, null);
+                g.useProgram(comp.p);
+                g.bindTexture(g.TEXTURE_2D, tex);
+                g.uniform1i(comp.u('uScene'), 0);
+                g.uniform4fv(comp.u('uView'), v);
+                g.uniform2f(comp.u('uRes'), bw, bh);
+                g.uniform1f(comp.u('uTime'), t);
+                g.bindVertexArray(emptyVao);
+                g.drawArrays(g.TRIANGLES, 0, 3);
+            }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    }
+
+    init();
+</script>

@@ -1,0 +1,480 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+    title="Toronto Skyline"
+    description="Toronto skyline from the Toronto Islands, drawn with native WebGL2."
+>
+    <section class="stage">
+        <h1>Toronto from the Islands</h1>
+        <canvas
+            id="skyline"
+            tabindex="0"
+            role="img"
+            aria-label="Toronto skyline at sunset seen across Lake Ontario from the Toronto Islands. The CN Tower stands tallest on the left. Drag or use the arrow keys to pan; scroll or use plus and minus to zoom."
+        ></canvas>
+        <p class="fallback" hidden>
+            WebGL2 is not available in this browser.
+        </p>
+        <div class="controls">
+            <button type="button" data-act="out" aria-label="Zoom out">
+                −
+            </button>
+            <button type="button" data-act="in" aria-label="Zoom in">
+                +
+            </button>
+            <button type="button" data-act="reset">
+                Reset
+            </button>
+            <label>
+                <input type="checkbox" id="animate" /> Animate water
+            </label>
+            <span class="hint">Drag to pan · scroll to zoom</span>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    .stage {
+        position: fixed;
+        inset: 0;
+    }
+
+    h1 {
+        position: absolute;
+        top: 1.5rem;
+        left: 0;
+        right: 0;
+        font-family: 'Silkscreen', sans-serif;
+        font-size: clamp(1.1rem, 5vw, 2rem);
+        padding: 0 1rem;
+        text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+        pointer-events: none;
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    canvas:active {
+        cursor: grabbing;
+    }
+
+    canvas:focus-visible {
+        outline: 2px solid var(--accents-6);
+        outline-offset: -2px;
+    }
+
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        background: rgb(0 0 0 / 0.45);
+        backdrop-filter: blur(6px);
+        color: var(--accents-7);
+    }
+
+    button {
+        min-width: 2.5rem;
+        padding: 0.4rem 0.8rem;
+        border: 1px solid var(--accents-3);
+        border-radius: 6px;
+        background: var(--accents-1);
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    button:hover,
+    button:focus-visible {
+        background: var(--accents-2);
+    }
+</style>
+
+<script>
+    import {
+        BLD_VS,
+        FULLSCREEN_VS,
+        buildGeometry,
+        compile,
+    } from '@/scripts/skyline';
+
+    // Background layer: sunset gradient + low sun, evaluated in world space so it follows pan/zoom.
+    const SKY_FS = `#version 300 es
+precision highp float;
+uniform vec4 uView;   // minX, minY, width, height (world units)
+uniform vec2 uRes;
+uniform vec2 uSun;
+out vec4 o;
+void main() {
+    vec2 w = uView.xy + gl_FragCoord.xy / uRes * uView.zw;
+    float y = w.y;
+    vec3 c = vec3(1.0, 0.78, 0.48);
+    c = mix(c, vec3(0.95, 0.47, 0.36), smoothstep(0.0, 90.0, y));
+    c = mix(c, vec3(0.55, 0.30, 0.50), smoothstep(90.0, 260.0, y));
+    c = mix(c, vec3(0.16, 0.15, 0.36), smoothstep(260.0, 520.0, y));
+    c = mix(c, vec3(0.07, 0.08, 0.22), smoothstep(520.0, 760.0, y));
+    vec2 d = w - uSun;
+    c += vec3(1.0, 0.6, 0.35) * 0.55 * exp(-length(d * vec2(0.5, 1.0)) / 120.0);
+    float sd = length(d), aa = fwidth(sd);
+    c = mix(c, vec3(1.0, 0.93, 0.75), smoothstep(24.0 + aa, 24.0 - aa, sd));
+    o = vec4(c, 1.0);
+}`;
+
+    const BLD_FS = `#version 300 es
+precision highp float;
+in vec2 vPos;
+flat in int vLayer;
+flat in float vSeed;
+uniform vec3 uCol[4];
+uniform float uHaze[4];
+uniform float uWin[4];
+out vec4 o;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+    vec3 c = mix(uCol[vLayer], vec3(0.95, 0.55, 0.45), uHaze[vLayer] * (1.0 - smoothstep(0.0, 160.0, vPos.y)));
+    if (vSeed >= 0.0 && vPos.y > 12.0) {
+        vec2 g = vPos / vec2(5.0, 7.0);
+        vec2 f = fract(g), fw = fwidth(g);
+        vec2 lo = smoothstep(vec2(0.25, 0.30) - fw, vec2(0.25, 0.30) + fw, f);
+        vec2 hi = 1.0 - smoothstep(vec2(0.75) - fw, vec2(0.75) + fw, f);
+        float m = lo.x * hi.x * lo.y * hi.y;
+        // fade to average coverage when windows get smaller than a few pixels (avoids moire)
+        m = mix(m, 0.225, smoothstep(0.15, 0.4, max(fw.x, fw.y)));
+        float lit = step(0.7, hash(floor(g) + vSeed * 17.0));
+        c = mix(c, vec3(1.0, 0.82, 0.5), m * lit * uWin[vLayer]);
+    }
+    o = vec4(c, 1.0);
+}`;
+
+    // Water layer: composites the scene and draws a rippled mirror image below the waterline (world y = 0).
+    const WATER_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uScene;
+uniform vec4 uView;
+uniform vec2 uRes;
+uniform vec2 uSun;
+uniform float uTime;
+out vec4 o;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 w = uView.xy + uv * uView.zw;
+    vec3 col;
+    if (w.y >= 0.0) {
+        col = texture(uScene, uv).rgb;
+    } else {
+        float d = -w.y, t = uTime;
+        float amp = 0.4 + d * 0.035;
+        float rip = sin(w.x * 0.045 + d * 0.9 - t * 1.3) * 0.6 + sin(w.x * 0.11 - d * 1.7 + t * 0.9) * 0.4;
+        float band = sin(d * 1.6 - t * 0.8 + sin(w.x * 0.02) * 2.0);
+        vec2 r = vec2(w.x + rip * amp, d + band * amp * 0.35);
+        vec3 refl = texture(uScene, (r - uView.xy) / uView.zw).rgb;
+        float k = smoothstep(0.0, 160.0, d);
+        vec3 base = mix(vec3(0.23, 0.17, 0.32), vec3(0.07, 0.07, 0.17), k);
+        col = mix(refl * vec3(0.85, 0.8, 0.95), base, 0.35 + 0.4 * k);
+        float column = exp(-pow((w.x - uSun.x) / (14.0 + d * 0.5), 2.0));
+        float spark = smoothstep(0.55, 1.0, sin(w.x * 0.35 + band * 3.0 + t * 2.0) * 0.5 + 0.5)
+                    * smoothstep(0.0, 1.0, band * 0.5 + 0.5);
+        col += vec3(1.0, 0.75, 0.45) * column * spark * 0.5 * (1.0 - 0.6 * k);
+        col += vec3(1.0, 0.8, 0.6) * 0.15 * exp(-d * 0.8);
+    }
+    o = vec4(col + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0); // dither against gradient banding
+}`;
+
+    function init() {
+        const canvas = document.querySelector<HTMLCanvasElement>('#skyline');
+        const gl = canvas?.getContext('webgl2', {
+            antialias: false, // MSAA happens in the offscreen pass
+            alpha: false,
+        });
+        if (!canvas || !gl) {
+            document.querySelector('.fallback')?.removeAttribute('hidden');
+            return;
+        }
+
+        const sky = compile(gl, FULLSCREEN_VS, SKY_FS);
+        const bld = compile(gl, BLD_VS, BLD_FS);
+        const water = compile(gl, FULLSCREEN_VS, WATER_FS);
+
+        const verts = buildGeometry();
+        const count = verts.length / 4;
+        console.assert(count % 3 === 0, 'skyline must be whole triangles');
+        console.assert(
+            Math.max(...verts.filter((_, i) => i % 4 === 1)) === 592,
+            'CN Tower must be the tallest point',
+        );
+
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
+        const emptyVao = gl.createVertexArray();
+
+        gl.useProgram(bld.p);
+        gl.uniform3fv(
+            bld.u('uCol'),
+            [
+                0.58, 0.38, 0.5, 0.4, 0.26, 0.42, 0.24, 0.16, 0.3, 0.12, 0.09,
+                0.18,
+            ],
+        );
+        gl.uniform1fv(bld.u('uHaze'), [0.25, 0.18, 0.12, 0.06]);
+        gl.uniform1fv(bld.u('uWin'), [0, 0.35, 0.6, 0.8]);
+
+        // offscreen targets: multisampled renderbuffer → resolved texture
+        const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
+        const msFbo = gl.createFramebuffer();
+        const resFbo = gl.createFramebuffer();
+        let rb: WebGLRenderbuffer | null = null;
+        let tex: WebGLTexture | null = null;
+        function allocTargets(w: number, h: number) {
+            gl!.deleteRenderbuffer(rb);
+            gl!.deleteTexture(tex);
+            rb = gl!.createRenderbuffer();
+            gl!.bindRenderbuffer(gl!.RENDERBUFFER, rb);
+            gl!.renderbufferStorageMultisample(
+                gl!.RENDERBUFFER,
+                samples,
+                gl!.RGBA8,
+                w,
+                h,
+            );
+            gl!.bindFramebuffer(gl!.FRAMEBUFFER, msFbo);
+            gl!.framebufferRenderbuffer(
+                gl!.FRAMEBUFFER,
+                gl!.COLOR_ATTACHMENT0,
+                gl!.RENDERBUFFER,
+                rb,
+            );
+            tex = gl!.createTexture();
+            gl!.bindTexture(gl!.TEXTURE_2D, tex);
+            gl!.texStorage2D(gl!.TEXTURE_2D, 1, gl!.RGBA8, w, h);
+            gl!.texParameteri(
+                gl!.TEXTURE_2D,
+                gl!.TEXTURE_MIN_FILTER,
+                gl!.LINEAR,
+            );
+            gl!.texParameteri(
+                gl!.TEXTURE_2D,
+                gl!.TEXTURE_MAG_FILTER,
+                gl!.LINEAR,
+            );
+            gl!.texParameteri(
+                gl!.TEXTURE_2D,
+                gl!.TEXTURE_WRAP_S,
+                gl!.CLAMP_TO_EDGE,
+            );
+            gl!.texParameteri(
+                gl!.TEXTURE_2D,
+                gl!.TEXTURE_WRAP_T,
+                gl!.CLAMP_TO_EDGE,
+            );
+            gl!.bindFramebuffer(gl!.FRAMEBUFFER, resFbo);
+            gl!.framebufferTexture2D(
+                gl!.FRAMEBUFFER,
+                gl!.COLOR_ATTACHMENT0,
+                gl!.TEXTURE_2D,
+                tex,
+                0,
+            );
+        }
+
+        // ---------- Camera ----------
+        const X0 = -500,
+            X1 = 1700,
+            Y0 = -180,
+            Y1 = 650;
+        const SUN = [-150, 120];
+        const home = { x: 650, y: (Y0 + Y1) / 2, z: 1 };
+        const cam = { ...home };
+        const target = { ...home };
+        const size = (z: number) => {
+            // zoom 1 fits the ~1980-unit panorama width, within sane height limits for very wide/narrow screens
+            const aspect = canvas.clientWidth / canvas.clientHeight;
+            const h = Math.min(1100, Math.max(Y1 - Y0, 1980 / aspect)) / z;
+            return [(h * canvas.clientWidth) / canvas.clientHeight, h];
+        };
+        const fit = (c: number, half: number, lo: number, hi: number) =>
+            hi - lo <= half * 2
+                ? (lo + hi) / 2
+                : Math.min(hi - half, Math.max(lo + half, c));
+        function clampTarget() {
+            target.z = Math.min(8, Math.max(1, target.z));
+            const [w, h] = size(target.z);
+            target.x = fit(target.x, w / 2, X0, X1);
+            target.y = fit(target.y, h / 2, Y0, Y1);
+        }
+        function zoomAt(u: number, v: number, factor: number) {
+            const [w, h] = size(target.z);
+            const px = target.x + (u - 0.5) * w,
+                py = target.y + (v - 0.5) * h;
+            target.z *= factor;
+            target.z = Math.min(8, Math.max(1, target.z));
+            const [w2, h2] = size(target.z);
+            target.x = px - (u - 0.5) * w2;
+            target.y = py - (v - 0.5) * h2;
+            clampTarget();
+        }
+        const pan = (dxPx: number, dyPx: number) => {
+            const [w, h] = size(target.z);
+            target.x -= (dxPx / canvas.clientWidth) * w;
+            target.y += (dyPx / canvas.clientHeight) * h;
+            clampTarget();
+        };
+
+        // ---------- Input ----------
+        let drag: { id: number; x: number; y: number } | null = null;
+        canvas.addEventListener('pointerdown', (e) => {
+            drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            canvas.setPointerCapture(e.pointerId);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (drag?.id !== e.pointerId) return;
+            pan(e.clientX - drag.x, e.clientY - drag.y);
+            drag.x = e.clientX;
+            drag.y = e.clientY;
+        });
+        const endDrag = () => (drag = null);
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+        canvas.addEventListener(
+            'wheel',
+            (e) => {
+                e.preventDefault();
+                if (Math.abs(e.deltaX) > Math.abs(e.deltaY))
+                    return pan(-e.deltaX, 0);
+                const r = canvas.getBoundingClientRect();
+                zoomAt(
+                    (e.clientX - r.left) / r.width,
+                    1 - (e.clientY - r.top) / r.height,
+                    Math.exp(-e.deltaY * 0.0015),
+                );
+            },
+            { passive: false },
+        );
+        canvas.addEventListener('keydown', (e) => {
+            const step = canvas.clientWidth * 0.1;
+            const acts: Record<string, () => void> = {
+                ArrowLeft: () => pan(step, 0),
+                ArrowRight: () => pan(-step, 0),
+                ArrowUp: () => pan(0, step),
+                ArrowDown: () => pan(0, -step),
+                '+': () => zoomAt(0.5, 0.5, 1.25),
+                '=': () => zoomAt(0.5, 0.5, 1.25),
+                '-': () => zoomAt(0.5, 0.5, 0.8),
+            };
+            if (acts[e.key]) {
+                e.preventDefault();
+                acts[e.key]();
+            }
+        });
+        document
+            .querySelectorAll<HTMLButtonElement>('.controls button')
+            .forEach((b) =>
+                b.addEventListener('click', () => {
+                    if (b.dataset.act === 'in') zoomAt(0.5, 0.5, 1.4);
+                    else if (b.dataset.act === 'out') zoomAt(0.5, 0.5, 1 / 1.4);
+                    else Object.assign(target, home);
+                }),
+            );
+        const animate = document.querySelector<HTMLInputElement>('#animate');
+        if (animate)
+            animate.checked = !matchMedia('(prefers-reduced-motion: reduce)')
+                .matches;
+
+        // ---------- Render loop ----------
+        let bw = 0,
+            bh = 0,
+            time = 0,
+            last = performance.now(),
+            sceneDirty = true;
+        function frame(now: number) {
+            const dt = Math.min(0.1, (now - last) / 1000);
+            last = now;
+            const dpr = Math.min(devicePixelRatio, 2);
+            const w = Math.round(canvas!.clientWidth * dpr);
+            const h = Math.round(canvas!.clientHeight * dpr);
+            if (w && h && (w !== bw || h !== bh)) {
+                bw = canvas!.width = w;
+                bh = canvas!.height = h;
+                allocTargets(w, h);
+                clampTarget();
+                sceneDirty = true;
+            }
+            const k = 1 - Math.exp(-dt * 12);
+            for (const key of ['x', 'y', 'z'] as const) {
+                const diff = target[key] - cam[key];
+                if (Math.abs(diff) > 1e-4) {
+                    cam[key] += Math.abs(diff) < 1e-3 ? diff : diff * k;
+                    sceneDirty = true;
+                }
+            }
+            const anim = animate?.checked ?? false;
+            if (anim) time += dt;
+            if (bw && (sceneDirty || anim)) {
+                const [vw, vh] = size(cam.z);
+                const view = [cam.x - vw / 2, cam.y - vh / 2, vw, vh];
+                gl!.viewport(0, 0, bw, bh);
+                if (sceneDirty) {
+                    gl!.bindFramebuffer(gl!.FRAMEBUFFER, msFbo);
+                    gl!.useProgram(sky.p);
+                    gl!.uniform4fv(sky.u('uView'), view);
+                    gl!.uniform2f(sky.u('uRes'), bw, bh);
+                    gl!.uniform2fv(sky.u('uSun'), SUN);
+                    gl!.bindVertexArray(emptyVao);
+                    gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+                    gl!.useProgram(bld.p);
+                    gl!.uniform4fv(bld.u('uView'), view);
+                    gl!.bindVertexArray(vao);
+                    gl!.drawArrays(gl!.TRIANGLES, 0, count);
+                    gl!.bindFramebuffer(gl!.READ_FRAMEBUFFER, msFbo);
+                    gl!.bindFramebuffer(gl!.DRAW_FRAMEBUFFER, resFbo);
+                    gl!.blitFramebuffer(
+                        0,
+                        0,
+                        bw,
+                        bh,
+                        0,
+                        0,
+                        bw,
+                        bh,
+                        gl!.COLOR_BUFFER_BIT,
+                        gl!.NEAREST,
+                    );
+                    sceneDirty = false;
+                }
+                gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
+                gl!.useProgram(water.p);
+                gl!.bindTexture(gl!.TEXTURE_2D, tex);
+                gl!.uniform1i(water.u('uScene'), 0);
+                gl!.uniform4fv(water.u('uView'), view);
+                gl!.uniform2f(water.u('uRes'), bw, bh);
+                gl!.uniform2fv(water.u('uSun'), SUN);
+                gl!.uniform1f(water.u('uTime'), time);
+                gl!.bindVertexArray(emptyVao);
+                gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+            }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    }
+
+    init();
+</script>
