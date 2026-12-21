@@ -1,85 +1,649 @@
 ---
-import Card from '@/components/Card.astro';
-import Skills from '@/components/Skills.astro';
-import Marquees from '@/components/Marquees.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-
-const title = "Hello, I'm Mike!";
 ---
 
-<BaseLayout title={title}>
-    <Card>
-        <div class="intro">Hello, I'm&nbsp;Mike!</div>
-        <div class="tagline">Full-Stack Software Engineer</div>
-        <div class="emoji">💻</div>
-        <div class="icons-social">
-            <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://www.linkedin.com/in/mykhailo-kushchov/"
-            >
-                <svg aria-hidden="true" viewBox="0 12 448 512">
-                    <path
-                        d="M416 44H32Q18 44 9 53Q0 63 0 76V460Q0 473 9 483Q18 492 32 492H416Q430 492 439 483Q448 473 448 460V76Q448 63 439 53Q430 44 416 44ZM135 428H69V214H136V428ZM102 185Q86 185 75 174Q64 163 64 147Q64 130 75 119Q86 108 102 108Q119 108 129 119Q140 130 141 147Q140 163 129 174Q119 185 102 185ZM384 428H318V324Q319 304 313 286Q308 269 283 267Q258 268 250 284Q243 300 244 322V428H177V214H241V243H242Q248 230 264 220Q280 209 305 209Q354 210 370 238Q386 267 384 311V428Z"
-                    ></path>
-                </svg>
-                <span class="sr-only">LinkedIn</span>
+<BaseLayout
+    title="Senior Software Engineer"
+    description="Mykhailo Kushchov, Senior Software Engineer in Toronto, building digital experiences that matter."
+>
+    <link
+        slot="head"
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet"
+    />
+    <canvas id="town" aria-hidden="true"></canvas>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="hero-screen">
+        <header>
+            <a class="logo" href="/" aria-label="Home">
+                MK
             </a>
-            <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://github.com/1mku"
-            >
-                <svg aria-hidden="true" viewBox="0 12 496 512">
-                    <path
-                        d="M166 409Q165 413 161 413Q155 413 155 409Q156 406 160 406Q165 406 166 409ZM135 405Q134 408 139 410Q144 411 145 408Q146 404 141 403Q136 402 135 405ZM179 403Q174 404 174 408Q175 411 180 411Q185 409 185 406Q184 403 179 403ZM245 20Q138 22 70 90Q2 158 0 264Q1 349 47 413Q93 477 170 503Q188 504 187 491Q187 487 187 476Q187 453 187 430Q185 430 168 432Q150 433 130 428Q110 422 102 400Q102 398 94 384Q86 371 74 363Q72 362 66 355Q59 349 76 348Q77 347 90 352Q103 356 114 374Q132 401 153 401Q175 401 187 395Q191 371 203 361Q159 359 126 339Q93 320 91 250Q91 230 97 217Q102 204 114 192Q112 186 110 168Q108 150 117 124Q135 121 159 135Q184 148 186 151Q216 142 249 142Q281 142 312 151Q312 150 325 142Q337 134 353 128Q369 121 381 124Q390 150 388 168Q386 186 383 192Q395 204 402 217Q409 230 409 250Q408 298 392 321Q375 343 349 351Q323 359 294 361Q310 372 311 407Q311 444 311 473Q311 486 311 491Q310 504 328 503Q404 477 450 413Q495 349 496 264Q495 194 462 139Q428 84 372 52Q315 21 245 20ZM97 365Q95 367 98 370Q101 373 103 371Q105 369 102 366Q100 363 97 365ZM86 357Q86 359 89 361Q92 362 93 360Q94 358 91 356Q88 355 86 357ZM119 392Q117 395 120 399Q124 402 127 400Q128 397 125 393Q121 390 119 392ZM107 378Q105 380 107 384Q110 387 113 386Q115 384 113 380Q110 376 107 378Z"
-                    ></path>
-                </svg>
-                <span class="sr-only">Github</span>
-            </a>
-        </div>
-    </Card>
-    <Marquees>
-        <Skills />
-    </Marquees>
+            <nav aria-label="Social">
+                <a
+                    href="https://www.linkedin.com/in/mykhailo-kushchov/"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    LinkedIn <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                    href="https://github.com/1mku"
+                    target="_blank"
+                    rel="noopener"
+                >
+                    GitHub <span aria-hidden="true">↗</span>
+                </a>
+            </nav>
+        </header>
+        <section>
+            <p class="label">Senior Software Engineer · Toronto, Canada</p>
+            <h1 class="display">Mykhailo Kushchov</h1>
+            <p class="label">
+                Full-Stack Engineering · Product Development · System Design
+            </p>
+        </section>
+        <footer>
+            <span class="pill label">
+                <i class="dot" aria-hidden="true"></i>Open to interesting
+                opportunities
+            </span>
+            <span class="label">Designing · Engineering · Building</span>
+        </footer>
+    </div>
 </BaseLayout>
 
 <style>
-    .intro {
-        font-family: 'Silkscreen', sans-serif;
-        font-size: 3rem;
-        font-weight: 600;
+    :global(html),
+    :global(body) {
+        overflow: hidden;
+        background: #08090b;
     }
 
-    .tagline {
-        font-size: 1.5rem;
-        margin: 1.5rem 0;
-        font-weight: 100;
+    canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #08090b;
+        touch-action: none;
+        opacity: 0.45; /* skyline stays behind the hero text */
     }
 
-    .emoji {
-        font-size: 2rem;
-        /* icons have 10px padding, so subtract it to match the 1.5rem gaps */
-        margin-bottom: calc(1.5rem - 10px);
+    .glow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+            ellipse 70% 60% at 30% 45%,
+            rgb(255 255 255 / 0.05),
+            transparent 60%
+        );
     }
 
-    .icons-social svg {
-        height: 2.75rem;
-        box-sizing: content-box;
-        padding: 10px;
+    .hero-screen {
+        --fg: #fff;
+        --muted: #85858d;
+        --mint: #6ee7b7;
+        text-align: left;
+        position: fixed;
+        inset: 0;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        --pad: clamp(1.25rem, 4vw, 3rem);
+        /* keep clear of the notch and home indicator (viewport-fit=cover) */
+        padding: max(var(--pad), env(safe-area-inset-top))
+            max(var(--pad), env(safe-area-inset-right))
+            max(var(--pad), env(safe-area-inset-bottom))
+            max(var(--pad), env(safe-area-inset-left));
+        color: var(--fg);
+        font-family:
+            'Inter',
+            -apple-system,
+            BlinkMacSystemFont,
+            'Segoe UI',
+            sans-serif;
+        -webkit-font-smoothing: antialiased;
+        /* let hover/click reach the particle canvas underneath */
+        pointer-events: none;
     }
 
-    .icons-social a {
-        display: inline-block;
+    a {
+        pointer-events: auto;
+        color: var(--muted);
         text-decoration: none;
-        transition:
-            transform 0.15s,
-            opacity 0.15s;
+        transition: color 0.3s ease;
     }
 
-    .icons-social a:hover,
-    .icons-social a:focus-visible {
-        opacity: 0.7;
-        transform: translateY(-2px);
+    a:hover,
+    a:focus-visible {
+        color: var(--fg);
+    }
+
+    a:focus-visible {
+        outline: 1px solid var(--fg);
+        outline-offset: 4px;
+    }
+
+    header,
+    footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .logo {
+        color: var(--fg);
+        font:
+            700 1.1rem/1 'Space Grotesk',
+            sans-serif;
+        letter-spacing: 0.04em;
+    }
+
+    nav {
+        display: flex;
+        gap: clamp(1rem, 3vw, 2rem);
+        font-size: 0.85rem;
+    }
+
+    section {
+        align-self: center;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+
+    .label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .display {
+        max-width: 16ch;
+        font:
+            700 clamp(2.4rem, 5vw, 4.5rem) / 1 'Space Grotesk',
+            sans-serif;
+        letter-spacing: -0.03em;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.45rem 0.9rem;
+        border: 1px solid rgb(133 133 141 / 0.4);
+        border-radius: 999px;
+        background: rgb(8 9 11 / 0.5);
+    }
+
+    .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--mint);
+        box-shadow: 0 0 8px var(--mint);
+    }
+
+    /* matches fit(): portrait sinks the skyline, so the text moves up */
+    @media (orientation: portrait) {
+        section {
+            align-self: start;
+            margin-top: clamp(2rem, 12vh, 7rem);
+        }
+    }
+
+    @media (orientation: landscape) and (min-width: 641px) {
+        section {
+            margin-bottom: 12vh; /* centered, so this lifts it ~6vh */
+        }
+    }
+
+    @media (max-width: 640px) {
+        .label {
+            font-size: 1rem;
+            letter-spacing: 0.18em;
+            text-wrap: balance;
+        }
+
+        .display {
+            font-size: 12vw;
+        }
+
+        section {
+            gap: 1.75rem;
+        }
+
+        footer {
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
     }
 </style>
+
+<script>
+    import {
+        AdditiveBlending,
+        BufferAttribute,
+        BufferGeometry,
+        OrthographicCamera,
+        Points,
+        Scene,
+        ShaderMaterial,
+        WebGLRenderer,
+    } from 'three';
+    import { BUILDINGS, CN, CN_X, MASTS, dome } from '@/scripts/skyline';
+
+    // ---- edge sampler: points along every architectural contour ----------
+    const STEP = 0.55; // world units between edge points
+    const HALO = 0.08; // share of points pushed off the edge for depth
+    const LAYER_B = [0.5, 1.0, 0.82, 0.64]; // brightness per depth layer
+
+    // seeded RNG so the town looks the same on every load
+    let rs = 0x9e3779b9;
+    const rnd = () => {
+        rs = (rs + 0x6d2b79f5) | 0;
+        let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    const pos: number[] = [];
+    const tan: number[] = [];
+    const seed: number[] = [];
+    const bright: number[] = [];
+
+    // a point hidden behind a nearer building's body is dropped
+    const hidden = (x: number, y: number, layer: number) =>
+        BUILDINGS.some(
+            ([x0, x1, h, l]) =>
+                l > layer && x > x0 + 0.3 && x < x1 - 0.3 && y < h - 0.3,
+        );
+
+    function seg(
+        x0: number,
+        y0: number,
+        x1: number,
+        y1: number,
+        b: number,
+        layer: number,
+        step = STEP,
+    ) {
+        const dx = x1 - x0,
+            dy = y1 - y0,
+            len = Math.hypot(dx, dy);
+        if (len < 1e-3) return;
+        const tx = dx / len,
+            ty = dy / len;
+        const n = Math.max(1, Math.round(len / step));
+        for (let i = 0; i <= n; i++) {
+            const f = (i + (rnd() - 0.5) * 0.6) / n;
+            let x = x0 + dx * f,
+                y = y0 + dy * f;
+            if (hidden(x, y, layer)) continue;
+            let pb = b * (0.6 + 0.4 * Math.min(1, y / 320));
+            if (rnd() < HALO) {
+                const off = (2 + rnd() * 8) * (rnd() < 0.5 ? -1 : 1);
+                x += -ty * off;
+                y += tx * off;
+                pb *= 0.25;
+            } else {
+                const j = (rnd() - 0.5) * 0.5; // hair-thin edge jitter
+                x += -ty * j;
+                y += tx * j;
+            }
+            dot(x, y, tx, ty, pb, layer);
+        }
+    }
+
+    // position.z carries the depth layer for parallax and point size
+    function dot(
+        x: number,
+        y: number,
+        tx: number,
+        ty: number,
+        b: number,
+        layer: number,
+    ) {
+        pos.push(x, y, layer);
+        tan.push(tx, ty);
+        seed.push(rnd());
+        bright.push(b);
+    }
+
+    const GROUND = 14; // top of the quay strip
+
+    for (const [x0, x1, h, l] of BUILDINGS) {
+        const b = LAYER_B[l];
+        seg(x0, GROUND, x0, h, b, l);
+        seg(x1, GROUND, x1, h, b, l);
+        seg(x0, h, x1, h, b * 1.2, l, STEP * 0.8); // rooflines read sharpest
+        // shadow face: stipple on the right, densest against the wall and
+        // toward the ground, with a faint dotted line where light turns
+        const sw = Math.min(18, Math.max(5, (x1 - x0) * 0.32));
+        seg(x1 - sw, GROUND, x1 - sw, h, b * 0.4, l, 1.6);
+        for (let i = (sw * (h - GROUND)) / 2.2; i > 0; i--) {
+            const u = rnd(),
+                v = rnd();
+            if (rnd() > u ** 1.4 * (0.35 + 0.65 * (1 - v))) continue;
+            const x = x1 - sw + u * sw,
+                y = GROUND + v * (h - GROUND);
+            if (!hidden(x, y, l)) dot(x, y, 0, 1, b * 0.42, l);
+        }
+        // sparse dotted window rows, inset from the walls
+        if (h > 90 && l < 3)
+            for (let y = 26; y < h - 8; y += 9)
+                if (rnd() < 0.55) seg(x0 + 3, y, x1 - 3, y, b * 0.32, l, 2.6);
+    }
+
+    for (const [x0, x1, h] of MASTS) {
+        const cx = (x0 + x1) / 2;
+        const base = Math.max(
+            ...BUILDINGS.filter(([a, c, bh]) => cx > a && cx < c && bh < h).map(
+                ([, , bh]) => bh,
+            ),
+        );
+        seg(cx, base, cx, h, 1.1, 0, STEP * 0.7);
+    }
+
+    for (const [h0, w0, h1, w1] of CN) {
+        seg(CN_X - w0, h0 || GROUND, CN_X - w1, h1, 1.15, 2, STEP * 0.7);
+        seg(CN_X + w0, h0 || GROUND, CN_X + w1, h1, 1.15, 2, STEP * 0.7);
+        if (h0 > 0) seg(CN_X - w0, h0, CN_X + w0, h0, 1.0, 2, STEP * 0.8);
+    }
+
+    // CN Tower shaft: shaded right flank, same stipple rule as the buildings
+    for (const [h0, w0, h1, w1] of CN)
+        for (let i = ((w0 + w1) * (h1 - h0)) / 3; i > 0; i--) {
+            const u = rnd(),
+                v = rnd();
+            if (rnd() > u ** 1.4) continue;
+            const y = (h0 || GROUND) + v * (h1 - (h0 || GROUND));
+            const w = w0 + (w1 - w0) * v;
+            dot(CN_X + w * (0.15 + 0.85 * u), y, 0, 1, 0.42, 2);
+        }
+
+    // Rogers Centre: podium outline + dome arc with a fainter inner rib
+    seg(32, GROUND, 32, 45, 0.7, 3);
+    seg(282, GROUND, 282, 45, 0.7, 3);
+    for (let x = 38; x < 278; x += 2) {
+        seg(x, dome(x), x + 2, dome(x + 2), 0.95, 3);
+        const rib = (v: number) => 40 + (dome(v) - 40) * 0.82;
+        seg(x, rib(x), x + 2, rib(x + 2), 0.35, 3, 1.4);
+    }
+
+    // waterline
+    seg(-500, GROUND, 1700, GROUND, 0.55, 3, STEP * 1.4);
+
+    // reflection: a sparse, dimmer, squashed mirror below the waterline
+    for (let i = 0, n = seed.length; i < n; i++) {
+        const y = pos[i * 3 + 1];
+        if (y <= GROUND || rnd() < 0.45) continue;
+        const d = (y - GROUND) * 0.7;
+        dot(
+            pos[i * 3],
+            GROUND - d,
+            tan[i * 2],
+            -tan[i * 2 + 1],
+            bright[i] * 0.3 * Math.exp(-d / 160),
+            pos[i * 3 + 2],
+        );
+    }
+
+    const count = pos.length / 3;
+    console.assert(
+        tan.length === count * 2 &&
+            seed.length === count &&
+            bright.length === count &&
+            count > 20000,
+        'particle arrays out of step',
+        count,
+    );
+
+    // ---- shaders: all motion is a pure function of time + uniforms ------
+    const vertexShader = /* glsl */ `
+        attribute vec2 aTan;
+        attribute float aSeed;
+        attribute float aBright;
+        uniform float uTime, uDpr, uHover, uClickT;
+        uniform vec2 uMouse, uClickPos, uPar;
+        varying float vA;
+
+        float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+
+        void main() {
+            vec2 home = position.xy;
+            vec2 nrm = vec2(-aTan.y, aTan.x);
+            float t = uTime;
+
+            // shimmer + a slow wave flowing along the contour
+            vec2 p = home
+                + aTan * sin(t * (0.6 + h1(aSeed) * 0.8) + aSeed * 40.0) * 0.6
+                + nrm * sin(t * 1.7 + aSeed * 91.0) * 0.15
+                + aTan * 0.5 * sin(dot(home, vec2(0.05, 0.03)) - t * 1.2);
+
+            // parallax: nearer layers slide further against the far core
+            float layer = position.z;
+            p += uPar * vec2(4.0, 2.0) * layer;
+
+            // reflections ripple sideways, more the deeper they sit
+            float refl = step(home.y, ${GROUND - 0.5});
+            p.x += refl * sin(home.y * 0.35 + t * 1.6 + aSeed * 3.0)
+                 * (1.0 + (${GROUND.toFixed(1)} - home.y) * 0.04);
+
+            // ~4% of points periodically detach, drift into the dark and return
+            float drift = 0.0;
+            if (h1(aSeed + 3.1) < 0.04) {
+                float ph = fract(t / (7.0 + h1(aSeed + 5.0) * 9.0) + aSeed);
+                drift = smoothstep(0.0, 0.12, ph) * (1.0 - smoothstep(0.12, 0.42, ph));
+                vec2 dir = normalize(
+                    nrm * (h1(aSeed + 7.0) > 0.5 ? 1.0 : -1.0)
+                    + vec2(h1(aSeed + 8.0) - 0.5, h1(aSeed + 9.0) * 0.6)
+                );
+                p += dir * drift * (12.0 + h1(aSeed + 11.0) * 30.0)
+                   + vec2(sin(t * 0.9 + aSeed * 13.0), cos(t * 0.7 + aSeed * 17.0)) * drift * 4.0;
+            }
+
+            // cursor repulsion with a per-point angular wobble
+            vec2 dm = p - uMouse;
+            float dist = length(dm);
+            float f = smoothstep(70.0, 0.0, dist) * uHover;
+            float ang = (h1(aSeed + 13.0) - 0.5) * 1.4;
+            vec2 dir = dist > 1e-3 ? dm / dist : aTan;
+            dir = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * dir;
+            p += dir * f * f * 42.0 * (0.6 + h1(aSeed + 17.0) * 0.8);
+
+            // click: stronger, wider burst that decays back to rest
+            float age = t - uClickT;
+            float k = age >= 0.0 ? exp(-age * 2.5) : 0.0;
+            vec2 dc = p - uClickPos;
+            float dcl = length(dc);
+            p += (dcl > 1e-3 ? dc / dcl : nrm) * k * smoothstep(240.0, 0.0, dcl)
+               * 110.0 * (0.5 + h1(aSeed + 19.0));
+
+            float scatter = clamp(drift + f + k * 0.5, 0.0, 1.0);
+            vA = aBright * (0.72 + 0.28 * sin(t * 2.0 + aSeed * 57.0)) * (1.0 - scatter * 0.45);
+            gl_PointSize = (0.85 + aBright * 1.5 + (1.0 - layer / 3.0) * 0.25) * uDpr;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
+        }
+    `;
+
+    const fragmentShader = /* glsl */ `
+        varying float vA;
+        void main() {
+            float r = length(gl_PointCoord - 0.5);
+            gl_FragColor = vec4(vec3(1.0), smoothstep(0.5, 0.0, r) * vA);
+        }
+    `;
+
+    // ---- scene -----------------------------------------------------------
+    const canvas = document.getElementById('town') as HTMLCanvasElement;
+    let renderer: WebGLRenderer | null = null;
+    try {
+        renderer = new WebGLRenderer({ canvas, antialias: false });
+    } catch {
+        // no WebGL: the black canvas is the fallback
+    }
+
+    if (renderer) {
+        const r = renderer;
+        r.setClearColor(0x08090b, 1);
+
+        const geo = new BufferGeometry();
+        geo.setAttribute(
+            'position',
+            new BufferAttribute(new Float32Array(pos), 3),
+        );
+        geo.setAttribute('aTan', new BufferAttribute(new Float32Array(tan), 2));
+        geo.setAttribute(
+            'aSeed',
+            new BufferAttribute(new Float32Array(seed), 1),
+        );
+        geo.setAttribute(
+            'aBright',
+            new BufferAttribute(new Float32Array(bright), 1),
+        );
+
+        const uniforms = {
+            uTime: { value: 0 },
+            uDpr: { value: 1 },
+            uHover: { value: 0 },
+            uMouse: { value: [0, 0] },
+            uClickPos: { value: [0, 0] },
+            uClickT: { value: -1e3 },
+            uPar: { value: [0, 0] },
+        };
+        const points = new Points(
+            geo,
+            new ShaderMaterial({
+                uniforms,
+                vertexShader,
+                fragmentShader,
+                transparent: true,
+                depthWrite: false,
+                depthTest: false,
+                blending: AdditiveBlending,
+            }),
+        );
+        points.frustumCulled = false; // vertices move away from their homes
+
+        const scene = new Scene();
+        scene.add(points);
+        const camera = new OrthographicCamera(0, 1, 1, 0, -1, 1);
+
+        // like /draft/2, but tall enough that the CN Tower tip (y 592) always fits
+        let view = [0, 0, 1, 1];
+        function fit() {
+            const w = canvas.clientWidth,
+                h = canvas.clientHeight;
+            if (!w || !h) return;
+            const dpr = Math.min(devicePixelRatio, 2);
+            r.setPixelRatio(dpr);
+            r.setSize(w, h, false);
+            uniforms.uDpr.value = dpr;
+            const aspect = w / h;
+            if (aspect < 1) {
+                // portrait: CN Tower ~a quarter in from the left, core beside it; sink the
+                // waterline so the hero text gets the sky above
+                // the 1500 floor keeps the tower tip below the text on short phones
+                const vh = Math.max(760 / aspect, 1500);
+                const vw = vh * aspect;
+                view = [580 - vw / 2, -0.08 * vh, vw, vh];
+            } else {
+                // zoomed out and shifted so the tower sits right of the
+                // headline (~60% across) with the core still in frame
+                const vh =
+                    Math.max(
+                        Math.min(2100, Math.max(1250, 820 * aspect)) / aspect,
+                        860,
+                    ) * 1.5;
+                const vw = vh * aspect;
+                view = [CN_X - 0.6 * vw, -0.25 * vh, vw, vh];
+            }
+            const [, , vw, vh] = view;
+            camera.left = view[0];
+            camera.right = view[0] + vw;
+            camera.bottom = view[1];
+            camera.top = view[1] + vh;
+            camera.updateProjectionMatrix();
+        }
+
+        const animated =
+            !new URLSearchParams(location.search).has('static') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const STILL_TIME = 4.0;
+
+        const toWorld = (e: PointerEvent) => [
+            view[0] + (e.clientX / canvas.clientWidth) * view[2],
+            view[1] + (1 - e.clientY / canvas.clientHeight) * view[3],
+        ];
+        const target = { x: 0, y: 0, hover: 0 };
+        canvas.addEventListener('pointermove', (e) => {
+            [target.x, target.y] = toWorld(e);
+            if (!target.hover) {
+                // first contact: don't sweep in from the old position
+                uniforms.uMouse.value = [target.x, target.y];
+            }
+            target.hover = 1;
+        });
+        canvas.addEventListener('pointerdown', (e) => {
+            uniforms.uClickPos.value = toWorld(e);
+            uniforms.uClickT.value = uniforms.uTime.value;
+            target.hover = 1;
+        });
+        for (const ev of ['pointerleave', 'pointercancel', 'pointerup'])
+            canvas.addEventListener(ev, (e) => {
+                if (
+                    ev !== 'pointerup' ||
+                    (e as PointerEvent).pointerType !== 'mouse'
+                )
+                    target.hover = 0;
+            });
+
+        new ResizeObserver(() => {
+            fit();
+            if (!animated) r.render(scene, camera);
+        }).observe(canvas);
+
+        fit();
+        uniforms.uTime.value = STILL_TIME;
+        r.render(scene, camera);
+
+        if (animated) {
+            let last = performance.now();
+            r.setAnimationLoop((now) => {
+                const dt = Math.min(0.05, (now - last) / 1000);
+                last = now;
+                uniforms.uTime.value += dt;
+                const m = uniforms.uMouse.value;
+                const a = 1 - Math.exp(-dt * 10); // frame-rate independent lerp
+                m[0] += (target.x - m[0]) * a;
+                m[1] += (target.y - m[1]) * a;
+                // parallax eases toward the cursor's offset from centre
+                const par = uniforms.uPar.value;
+                const pa = 1 - Math.exp(-dt * 2);
+                par[0] +=
+                    (((target.x - (view[0] + view[2] / 2)) / view[2]) *
+                        target.hover -
+                        par[0]) *
+                    pa;
+                par[1] +=
+                    (((target.y - (view[1] + view[3] / 2)) / view[3]) *
+                        target.hover -
+                        par[1]) *
+                    pa;
+                uniforms.uHover.value +=
+                    (target.hover - uniforms.uHover.value) *
+                    (1 - Math.exp(-dt * 4));
+                r.render(scene, camera);
+            });
+        }
+    }
+</script>

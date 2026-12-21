@@ -1,0 +1,85 @@
+---
+import Card from '@/components/Card.astro';
+import Skills from '@/components/Skills.astro';
+import Marquees from '@/components/Marquees.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const title = "Hello, I'm Mike!";
+---
+
+<BaseLayout title={title}>
+    <Card>
+        <div class="intro">Hello, I'm&nbsp;Mike!</div>
+        <div class="tagline">Full-Stack Software Engineer</div>
+        <div class="emoji">💻</div>
+        <div class="icons-social">
+            <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.linkedin.com/in/mykhailo-kushchov/"
+            >
+                <svg aria-hidden="true" viewBox="0 12 448 512">
+                    <path
+                        d="M416 44H32Q18 44 9 53Q0 63 0 76V460Q0 473 9 483Q18 492 32 492H416Q430 492 439 483Q448 473 448 460V76Q448 63 439 53Q430 44 416 44ZM135 428H69V214H136V428ZM102 185Q86 185 75 174Q64 163 64 147Q64 130 75 119Q86 108 102 108Q119 108 129 119Q140 130 141 147Q140 163 129 174Q119 185 102 185ZM384 428H318V324Q319 304 313 286Q308 269 283 267Q258 268 250 284Q243 300 244 322V428H177V214H241V243H242Q248 230 264 220Q280 209 305 209Q354 210 370 238Q386 267 384 311V428Z"
+                    ></path>
+                </svg>
+                <span class="sr-only">LinkedIn</span>
+            </a>
+            <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/1mku"
+            >
+                <svg aria-hidden="true" viewBox="0 12 496 512">
+                    <path
+                        d="M166 409Q165 413 161 413Q155 413 155 409Q156 406 160 406Q165 406 166 409ZM135 405Q134 408 139 410Q144 411 145 408Q146 404 141 403Q136 402 135 405ZM179 403Q174 404 174 408Q175 411 180 411Q185 409 185 406Q184 403 179 403ZM245 20Q138 22 70 90Q2 158 0 264Q1 349 47 413Q93 477 170 503Q188 504 187 491Q187 487 187 476Q187 453 187 430Q185 430 168 432Q150 433 130 428Q110 422 102 400Q102 398 94 384Q86 371 74 363Q72 362 66 355Q59 349 76 348Q77 347 90 352Q103 356 114 374Q132 401 153 401Q175 401 187 395Q191 371 203 361Q159 359 126 339Q93 320 91 250Q91 230 97 217Q102 204 114 192Q112 186 110 168Q108 150 117 124Q135 121 159 135Q184 148 186 151Q216 142 249 142Q281 142 312 151Q312 150 325 142Q337 134 353 128Q369 121 381 124Q390 150 388 168Q386 186 383 192Q395 204 402 217Q409 230 409 250Q408 298 392 321Q375 343 349 351Q323 359 294 361Q310 372 311 407Q311 444 311 473Q311 486 311 491Q310 504 328 503Q404 477 450 413Q495 349 496 264Q495 194 462 139Q428 84 372 52Q315 21 245 20ZM97 365Q95 367 98 370Q101 373 103 371Q105 369 102 366Q100 363 97 365ZM86 357Q86 359 89 361Q92 362 93 360Q94 358 91 356Q88 355 86 357ZM119 392Q117 395 120 399Q124 402 127 400Q128 397 125 393Q121 390 119 392ZM107 378Q105 380 107 384Q110 387 113 386Q115 384 113 380Q110 376 107 378Z"
+                    ></path>
+                </svg>
+                <span class="sr-only">Github</span>
+            </a>
+        </div>
+    </Card>
+    <Marquees>
+        <Skills />
+    </Marquees>
+</BaseLayout>
+
+<style>
+    .intro {
+        font-family: 'Silkscreen', sans-serif;
+        font-size: 3rem;
+        font-weight: 600;
+    }
+
+    .tagline {
+        font-size: 1.5rem;
+        margin: 1.5rem 0;
+        font-weight: 100;
+    }
+
+    .emoji {
+        font-size: 2rem;
+        /* icons have 10px padding, so subtract it to match the 1.5rem gaps */
+        margin-bottom: calc(1.5rem - 10px);
+    }
+
+    .icons-social svg {
+        height: 2.75rem;
+        box-sizing: content-box;
+        padding: 10px;
+    }
+
+    .icons-social a {
+        display: inline-block;
+        text-decoration: none;
+        transition:
+            transform 0.15s,
+            opacity 0.15s;
+    }
+
+    .icons-social a:hover,
+    .icons-social a:focus-visible {
+        opacity: 0.7;
+        transform: translateY(-2px);
+    }
+</style>

@@ -11,7 +11,9 @@ export default defineConfig({
                 forward: ['dataLayer.push'],
             },
         }),
-        sitemap(),
+        sitemap({
+            filter: (page) => !new URL(page).pathname.startsWith('/draft/'),
+        }),
     ],
     vite: { plugins: [tailwindcss()] },
 });

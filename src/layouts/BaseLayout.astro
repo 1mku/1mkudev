@@ -14,7 +14,7 @@ interface Props {
 
 const {
     title,
-    description = 'Mike Kushchov, a full-stack developer building fast websites and web apps with TypeScript, React, Next.js, Node.js and Astro.',
+    description = 'Mykhailo Kushchov, a full-stack developer building fast websites and web apps with TypeScript, React, Next.js, Node.js and Astro.',
 } = Astro.props;
 ---
 
@@ -23,9 +23,12 @@ const {
     <head>
         <meta charset="UTF-8" />
         <meta name="description" content={description} />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        />
         <CSP />
-        <title>Mike Kushchov - {title}</title>
+        <title>Mykhailo Kushchov - {title}</title>
         <link rel="icon" href="/favicon/favicon.ico" sizes="48x48" />
         <link
             rel="apple-touch-icon"
@@ -54,6 +57,7 @@ const {
             rel="stylesheet"
         />
         <!-- End Fonts -->
+        <slot name="head" />
 
         <!-- Analytics -->
         <Posthog />
@@ -92,7 +96,9 @@ const {
                 min-height: 100vh;
                 justify-content: center;
                 max-width: 800px;
-                padding: 0 2rem;
+                /* 2rem, or more beside a landscape notch (viewport-fit=cover) */
+                padding: 0 max(2rem, env(safe-area-inset-right)) 0
+                    max(2rem, env(safe-area-inset-left));
                 text-align: center;
             }
 
