@@ -16,6 +16,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 | CSS | Tailwind CSS | 4.3.2 |
 | Styling | Tailwind + vanilla CSS (reset, typography, layout) | — |
 | Icons | Inline SVGs | — |
+| 3D / WebGL | [Three.js](https://threejs.org) (homepage particle skyline) | 0.187 |
 | Fonts | Google Fonts — Silkscreen (headings), Roboto (body) | — |
 | Language | TypeScript (strict) | 6.0.3 |
 | Package Manager | pnpm | — |
@@ -42,8 +43,11 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 │   │   └── Skills.astro             # Tech skill icons (inline SVGs, marquee content)
 │   ├── layouts/
 │   │   └── BaseLayout.astro         # Root HTML layout (head, meta, fonts, analytics, styles)
+│   ├── scripts/
+│   │   └── skyline.ts               # Shared Toronto skyline geometry + WebGL2 helpers
 │   ├── pages/
-│   │   ├── index.astro              # Home page — intro + skill marquee
+│   │   ├── index.astro              # Home page — Three.js particle Toronto skyline hero
+│   │   ├── draft/                   # Earlier homepage designs at /draft/1–4 (hidden from sitemap/robots)
 │   │   └── projects/
 │   │       ├── index.astro          # Portfolio listing (from content collections)
 │   │       └── [id].astro           # Dynamic project detail page
@@ -129,7 +133,8 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 - **`BaseLayout.astro`** — Root HTML shell. Sets dark theme CSS vars, loads fonts (Silkscreen + Roboto), injects analytics (PostHog + GTM + Partytown), applies CSP, renders `<slot />`.
 
 ### Pages
-- **`index.astro`** — Hero: "Hello, I'm Mike!" + "Full-Stack Developer" tagline → social icons (LinkedIn, GitHub) → skill icons marquee.
+- **`index.astro`** — Full-screen hero over a Three.js particle skyline of Toronto (canvas behind the text, geometry from `src/scripts/skyline.ts`): "Mykhailo Kushchov" display heading, role/location labels, LinkedIn + GitHub nav links, "open to opportunities" pill. Respects `prefers-reduced-motion` and `?static`.
+- **`draft/1`–`draft/4`** — Previous homepage (`/draft/1`: intro + social icons + skill marquee) and earlier skyline experiments (WebGL2 / Three.js). Not linked from the site.
 - **`projects/index.astro`** — Grid listing of all project cards from content collection.
 - **`projects/[id].astro`** — Individual project detail page rendering the Markdown content via `{Content}` from `render()`.
 
@@ -175,7 +180,7 @@ Each file generates its own page at `/projects/<filename-without-ext>/`.
 ## Potential Improvements / Notes for Agents
 
 1. **Content is placeholder** — Both project Markdown files contain boilerplate "Hi there!" text. Needs real portfolio content.
-2. **No sitemap or RSS** — Consider adding `@astrojs/sitemap` for SEO.
+2. **No RSS** — `@astrojs/sitemap` is set up; `/draft/` and `/projects/` are excluded via the `filter` in `astro.config.mjs` and disallowed in `public/robots.txt` (keep both in sync).
 3. **No image optimization** — No `@astrojs/image` integration; project images in Markdown won't be optimized.
 4. **No Open Graph / social share tags** — BaseLayout could benefit from OG meta for social sharing.
 5. **`Card.astro` component has unused CSS** — defines `.card` class styles but PostCard.astro duplicates similar styles (could refactor into shared).

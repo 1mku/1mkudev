@@ -13,3 +13,9 @@ Copy `.env.example` to `.env`. `PUBLIC_` values are inlined at build time, so se
 | `PUBLIC_POSTHOG_KEY` | Project API key (`phc_...`) |
 | `PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` |
 | `PUBLIC_POSTHOG_DEFAULTS` | `2026-05-30` |
+
+## Pages and indexing
+
+`/` is the Toronto skyline homepage (Three.js particles, shared geometry in `src/scripts/skyline.ts`). Earlier homepage designs live in `src/pages/draft/` and are served at `/draft/1` to `/draft/4`.
+
+`/draft/` and `/projects/` are kept out of the sitemap (the `filter` in `astro.config.mjs`) and disallowed in `public/robots.txt`. Keep the two in sync when adding a hidden section. `robots.txt` only discourages crawling; add `noindex` to a page to keep it out of search results.
