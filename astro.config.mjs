@@ -12,7 +12,8 @@ export default defineConfig({
             },
         }),
         sitemap({
-            filter: (page) => !new URL(page).pathname.startsWith('/draft/'),
+            filter: (page) =>
+                !/^\/(draft|projects)\//.test(new URL(page).pathname),
         }),
     ],
     vite: { plugins: [tailwindcss()] },

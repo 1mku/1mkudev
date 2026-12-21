@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /draft/
+Disallow: /projects/
 
 Sitemap: https://1mku.dev/sitemap-index.xml
