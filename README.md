@@ -1,21 +1,26 @@
 # 1mku.dev
 
-## Analytics
+Portfolio and link-in-bio site for Mike Kushchov. Static site, no backend.
 
-Copy `.env.example` to `.env`. `PUBLIC_` values are inlined at build time, so set the same variables in Cloudflare Pages.
+## Stack
 
-**Google Tag Manager.** Set `PUBLIC_GTM_ID` to the container ID (for example `GTM-XXXX`). The snippet is omitted when the variable is empty.
+- Astro 7, TypeScript
+- Tailwind CSS 4
+- Three.js
+- pnpm, Node.js 24.15.0
 
-**PostHog.** Set all three or it does not initialize. It runs in production builds only.
+## Development
 
-| Variable | Example |
-| --- | --- |
-| `PUBLIC_POSTHOG_KEY` | Project API key (`phc_...`) |
-| `PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` |
-| `PUBLIC_POSTHOG_DEFAULTS` | `2026-05-30` |
+Requires Node.js 24.15.0 (`.node-version`) and pnpm.
 
-## Pages and indexing
+```sh
+pnpm install
+pnpm dev
+```
 
-`/` is the Toronto skyline homepage (Three.js particles, shared geometry in `src/scripts/skyline.ts`). Earlier homepage designs live in `src/pages/draft/` and are served at `/draft/1` to `/draft/4`.
+Dev server: `http://localhost:4321`.
 
-`/draft/` and `/projects/` are kept out of the sitemap (the `filter` in `astro.config.mjs`) and disallowed in `public/robots.txt`. Keep the two in sync when adding a hidden section. `robots.txt` only discourages crawling; add `noindex` to a page to keep it out of search results.
+## Docs
+
+- [Analytics](docs/analytics.md)
+- [SEO](docs/seo.md)
