@@ -13,10 +13,12 @@
         "format": "prettier --write . --plugin=prettier-plugin-astro",
         "lint": "eslint .",
         "tsc": "tsc --noEmit",
-        "audit": "pnpm audit --prod"
+        "audit": "pnpm audit --prod",
+        "generate-types": "cf workers types"
     },
     "dependencies": {
         "@astrojs/check": "0.9.12",
+        "@astrojs/cloudflare": "^15.0.0",
         "@astrojs/partytown": "2.1.9",
         "@astrojs/sitemap": "3.7.4",
         "@astrojs/ts-plugin": "1.10.12",
@@ -36,6 +38,7 @@
         "@typescript-eslint/parser": "8.72.1",
         "astro-eslint-parser": "3.2.0",
         "autoprefixer": "10.6.2",
+        "cf": "^1.4.0",
         "eslint": "10.14.0",
         "eslint-config-prettier": "10.1.8",
         "eslint-plugin-astro": "3.2.1",
@@ -44,7 +47,6 @@
         "prettier": "3.9.10",
         "prettier-plugin-astro": "1.1.2",
         "typescript": "6.0.3",
-        "typescript-eslint": "8.72.1",
-        "wrangler": "^4.177.0"
+        "typescript-eslint": "8.72.1"
     }
 }
