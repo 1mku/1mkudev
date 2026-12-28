@@ -1,6 +1,8 @@
 allowBuilds:
   core-js: true
+  esbuild: false
   sharp: true
+  workerd: false
 overrides:
   # Transitive audit fixes; posthog-js and others allow older ranges
   dompurify: '>=3.5.0'
