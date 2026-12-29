@@ -16,6 +16,7 @@ export default [
       'pnpm-lock.yaml',
       'src/env.d.ts',
       'dist/',
+      '.cloudflare/',
     ],
   },
   {
