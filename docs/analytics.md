@@ -1,6 +1,6 @@
 # Analytics
 
-Copy `.env.example` to `.env`. `PUBLIC_` values are inlined at build time, so set the same variables in Cloudflare Pages.
+The `PUBLIC_` values are declared in `cloudflare.config.ts` as `bindings.secret()`. Supply them in `.env` locally. They are read at build time and appear in the served HTML.
 
 **Google Tag Manager.** Set `PUBLIC_GTM_ID` to the container ID (for example `GTM-XXXX`). The snippet is omitted when the variable is empty.
 

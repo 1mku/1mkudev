@@ -56,7 +56,6 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 │   │   ├── reset.css                # Minimal CSS reset (box-sizing, margins, list-style)
 │   │   └── styles.css               # Typography scale (responsive font-size)
 │   ├── content.config.ts            # Astro content collections config
-│   └── env.d.ts                     # TypeScript env types (PUBLIC_GTM_ID)
 ├── projects/                        # Markdown content (content collection source)
 │   ├── etl-group.md                 # Example project: ETL Group (tags: corporate)
 │   └── smart-chem.md                # Example project: SmartChem (tags: e-commerce)
@@ -67,9 +66,9 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 ├── eslint.config.mjs                # ESLint flat config (TS, Astro, prettier integration)
 ├── .prettierrc                      # Prettier config (4-space tabs, single quotes, 80 width)
 ├── .prettierignore                  # Prettier ignore (only formats src/ and select config files)
+├── cloudflare.config.ts             # Worker config, holds the PUBLIC_* values
 ├── improvements.md                  # Prioritized improvement plan
 ├── .opencode/                       # opencode agent config
-└── .env.example                     # Environment variable template (PUBLIC_GTM_ID)
 ```
 
 ---
@@ -89,7 +88,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 - Dark theme (black background, white text) with CSS custom properties for the color palette (`--background`, `--accents-1` through `--accents-8`, `--text-primary`).
 
 ### Analytics (3 services)
-1. **Google Tag Manager** — `GTM.astro` reads `PUBLIC_GTM_ID`. The snippet is omitted in dev and when the ID is empty.
+1. **Google Tag Manager** — `GTM.astro` reads `env.PUBLIC_GTM_ID` from `cloudflare:workers`. The snippet is omitted in dev and when the ID is empty.
 2. **PostHog** — `Posthog.astro` (client-side init, runs only in production via `import.meta.env.PROD`).
 3. **Partytown** — Astro integration (`@astrojs/partytown`) for offloading GTM to a web worker.
 
@@ -111,7 +110,7 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 | Script | Command |
 |--------|---------|
 | `dev` / `start` | `astro dev` |
-| `build` | `astro check && astro build` |
+| `build` | `cf workers types && astro check && astro build` |
 | `preview` | `astro preview` |
 | `format` | `prettier --write . --plugin=prettier-plugin-astro` |
 | `lint` | `eslint .` |
@@ -121,9 +120,14 @@ Built with [Astro](https://astro.build) v7 (static site generator), styled with 
 
 ## Environment Variables
 
+Declared in `cloudflare.config.ts` as `bindings.secret()` and read at build time with `import { env } from 'cloudflare:workers'`. All are public (they appear in the served HTML), so never put secrets there.
+
 | Variable | Description |
 |----------|-------------|
-| `PUBLIC_GTM_ID` | Google Tag Manager container ID (public, exposed to client) |
+| `PUBLIC_GTM_ID` | Google Tag Manager container ID |
+| `PUBLIC_POSTHOG_KEY` | PostHog project API key |
+| `PUBLIC_POSTHOG_HOST` | PostHog API host |
+| `PUBLIC_POSTHOG_DEFAULTS` | PostHog config defaults date |
 
 ---
 

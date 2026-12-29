@@ -9,6 +9,10 @@ export default defineConfig({
 		entrypoint,
 		env: {
 			ASSETS: bindings.assets(),
+			PUBLIC_GTM_ID: bindings.secret(),
+			PUBLIC_POSTHOG_KEY: bindings.secret(),
+			PUBLIC_POSTHOG_HOST: bindings.secret(),
+			PUBLIC_POSTHOG_DEFAULTS: bindings.secret(),
 		},
 		observability: {
 			enabled: false,
