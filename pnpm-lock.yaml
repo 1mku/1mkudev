@@ -204,7 +204,7 @@ importers:
         specifier: 0.9.12
         version: 0.9.12(@emnapi/runtime@1.11.3)(prettier-plugin-astro@1.1.2(prettier@3.9.10))(prettier@3.9.10)(typescript@6.0.3)
       '@astrojs/cloudflare':
-        specifier: ^15.0.0
+        specifier: 15.0.0
         version: 15.0.0(@types/node@26.6.6)(astro@7.5.2(@types/node@26.6.6)(@typescript-eslint/types@8.72.1)(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(workerd@1.20261217.1)(yaml@2.9.1)
       '@astrojs/partytown':
         specifier: 2.1.9
@@ -231,7 +231,7 @@ importers:
         specifier: 4.3.3
         version: 4.3.3
       three:
-        specifier: ^0.187.0
+        specifier: 0.187.0
         version: 0.187.0
     devDependencies:
       '@eslint/js':
@@ -244,7 +244,7 @@ importers:
         specifier: 26.6.6
         version: 26.6.6
       '@types/three':
-        specifier: ^0.187.0
+        specifier: 0.187.0
         version: 0.187.0
       '@typescript-eslint/eslint-plugin':
         specifier: 8.72.1
@@ -259,7 +259,7 @@ importers:
         specifier: 10.6.2
         version: 10.6.2(postcss@8.5.32)
       cf:
-        specifier: ^1.4.0
+        specifier: 1.4.0
         version: 1.4.0(@types/node@26.6.6)
       eslint:
         specifier: 10.14.0

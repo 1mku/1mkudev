@@ -1,3 +1,5 @@
+# pin new dependencies to exact versions
+savePrefix: ''
 allowBuilds:
   core-js: true
   esbuild: false

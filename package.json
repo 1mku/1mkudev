@@ -18,7 +18,7 @@
     },
     "dependencies": {
         "@astrojs/check": "0.9.12",
-        "@astrojs/cloudflare": "^15.0.0",
+        "@astrojs/cloudflare": "15.0.0",
         "@astrojs/partytown": "2.1.9",
         "@astrojs/sitemap": "3.7.4",
         "@astrojs/ts-plugin": "1.10.12",
@@ -27,18 +27,18 @@
         "astro-portabletext": "1.0.1",
         "posthog-js": "1.466.2",
         "tailwindcss": "4.3.3",
-        "three": "^0.187.0"
+        "three": "0.187.0"
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",
         "@tailwindcss/postcss": "4.3.3",
         "@types/node": "26.6.6",
-        "@types/three": "^0.187.0",
+        "@types/three": "0.187.0",
         "@typescript-eslint/eslint-plugin": "8.72.1",
         "@typescript-eslint/parser": "8.72.1",
         "astro-eslint-parser": "3.2.0",
         "autoprefixer": "10.6.2",
-        "cf": "^1.4.0",
+        "cf": "1.4.0",
         "eslint": "10.14.0",
         "eslint-config-prettier": "10.1.8",
         "eslint-plugin-astro": "3.2.1",
