@@ -8,8 +8,7 @@ import { env } from 'cloudflare:workers';
     data-key={env.PUBLIC_POSTHOG_KEY}
     data-host={env.PUBLIC_POSTHOG_HOST}
     data-defaults={env.PUBLIC_POSTHOG_DEFAULTS}
->
-</div>
+></div>
 <script>
     import posthog from 'posthog-js';
     import type { ConfigDefaults } from 'posthog-js';

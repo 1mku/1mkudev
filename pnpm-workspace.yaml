@@ -21,3 +21,4 @@ overrides:
   semver: '>=7.8.6'
   # astro 7.5 peer range lets 2.0.0-beta runtime in, which breaks astro2tsx (core 1.x)
   '@emnapi/runtime': '^1.11.3'
+  '@emnapi/core': '^1.11.3'
