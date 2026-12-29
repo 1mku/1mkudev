@@ -6,7 +6,7 @@
     "scripts": {
         "dev": "astro dev",
         "start": "astro dev",
-        "build": "astro check && astro build",
+        "build": "cf workers types && astro check && astro build",
         "preview": "astro preview",
         "astro": "astro",
         "format:check": "prettier --check . --plugin=prettier-plugin-astro",
