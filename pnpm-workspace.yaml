@@ -18,6 +18,8 @@ overrides:
   postcss-selector-parser: '>=7.1.6'
   fflate: '>=0.4.9'
   css-what: '>=8.1.0'
+  # domutils <4.1 advisories; svgo 4.1 still asks for css-select 6
+  css-select: '>=7.0.0'
   semver: '>=7.8.6'
   # astro 7.5 peer range lets 2.0.0-beta runtime in, which breaks astro2tsx (core 1.x)
   '@emnapi/runtime': '^1.11.3'
